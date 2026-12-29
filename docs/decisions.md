@@ -29,3 +29,7 @@ Use Node 24 and pnpm 11.25.0 locally and in CI. TypeScript 7 exceeded the suppor
 ## D007 · Repository handoffs (accepted)
 
 Work can span conversations and agents. Keep the latest resumption point in [project status](project_status.md) and retain evidence in milestone and feature records. Use one main conversation per milestone by default. The snapshot can drift, so reconcile it with Git on entry and refresh it at meaningful checkpoints. See [handoffs](development.md#milestone-handoffs).
+
+## D008 · Natural whale behavior (accepted)
+
+The owner adopted respect for natural whale behavior as a long-term design principle after reviewing head movement in [M1](milestones/m01.md). Ground gameplay in research and document where the simulation departs from observations. This keeps design choices open to revision when evidence is limited or species differ. For example, [F001](prototype.md) uses measurements from toothed whales to approximate the motion of a whale whose species remains unspecified. See the [agent instructions](../AGENTS.md#respect-natural-whale-behavior).

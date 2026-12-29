@@ -35,3 +35,31 @@ test("renders the reef, pauses, resumes and resizes", async ({
     await canvas.screenshot({ path: info.outputPath("portrait.png") });
     expect(errors).toEqual([]);
 });
+
+test("finishes a pass and replays from the reef", async ({ page }, info) => {
+    test.setTimeout(90000);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const canvas = page.locator("canvas");
+    const pause = page.getByRole("button", { name: "Pause" });
+    await expect(pause).toBeVisible();
+    await page.waitForTimeout(1900);
+    await canvas.screenshot({ path: info.outputPath("stroke.png") });
+    const replay = page.getByRole("button", { name: "Replay" });
+    await expect(replay).toBeVisible({ timeout: 70000 });
+    const water = () =>
+        page.screenshot({ clip: { x: 0, y: 110, width: 1280, height: 610 } });
+    const finish = await water();
+    await canvas.screenshot({
+        path: info.outputPath("finish.png"),
+    });
+    expect((await water()).equals(finish)).toBe(true);
+    await replay.click();
+    await pause.click();
+    await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
+    const restart = await water();
+    await canvas.screenshot({
+        path: info.outputPath("restart.png"),
+    });
+    expect(restart.equals(finish)).toBe(false);
+});

@@ -1,6 +1,6 @@
 # Whalesong
 
-Whalesong is a third-person 3D whale simulator for the web. The first prototype explores how a whale's size can make a dark, unfamiliar ocean feel safe. We chose Three.js and TypeScript. The M0 scene demonstrates rendering and motion controls. Whale gameplay is planned for F001.
+Whalesong is a third-person 3D whale simulator for the web. The first prototype explores how a whale's size can make a dark, unfamiliar ocean feel safe. We chose Three.js and TypeScript. M1 shows a short automatic swim through the M0 reef. Player steering remains planned for F001.
 
 ## Resume work
 
@@ -11,7 +11,8 @@ Start with [project status](docs/project_status.md) for the last verified build,
 | Record | Status |
 | --- | --- |
 | [M0 Engineering foundation](docs/milestone_0.md) | Accepted locally, hosted CI pending |
-| [F001 Dive into the deep](docs/prototype.md) | Draft, pending implementation |
+| [M1 Whale shape and swimming motion](docs/milestones/m01.md) | Accepted locally after iteration 2 |
+| [F001 Dive into the deep](docs/prototype.md) | Open, player-controlled diving remains a draft |
 | [Decision log](docs/decisions.md) | Web stack and workflow agreed |
 | [Dependencies](docs/dependencies.md) | Installed versions and licenses |
 | [Feature template](docs/feature_template.md) | Start new feature records here |
@@ -40,6 +41,6 @@ pnpm exec playwright install chromium
 pnpm dev
 ```
 
-Open the local URL printed by Vite in a WebGL 2 browser. Use Pause and Resume to toggle motion. The scene starts paused when reduced motion is enabled.
+Open the local URL printed by Vite in a WebGL 2 browser. Use Pause and Resume to toggle motion. After a 12-second swim, use Replay to restart. The scene starts paused when reduced motion is enabled.
 
 Run `pnpm check` for formatting, lint, types, documentation, unit tests, production build and a Chromium smoke test. The test starts its own preview on port 4173 and saves screenshots under test-results/. Use `pnpm test` for unit tests alone or `pnpm build` followed by `pnpm preview` for manual production checks. GitHub Actions runs the same checks on push and pull request.
