@@ -37,3 +37,7 @@ The owner adopted respect for natural whale behavior as a long-term design princ
 ## D009 · Self-directed exploration (accepted)
 
 The owner ruled out quest systems, combat, leveling and survival pressure across the project. Swimming, curiosity and the ocean itself should give players reasons to explore. This leaves discovery and movement to sustain interest without mandatory objectives or progression rewards. Under [D008](#d008--natural-whale-behavior-accepted), surfacing can express natural behavior while remaining voluntary. Avoid hunger meters, oxygen deadlines and death penalties. See the [roadmap](roadmap.md) and [backlog](backlog.md).
+
+## D010 · Recoverable milestone iterations (accepted)
+
+M1's first playtest recorded file IDs without a recoverable commit. Starting with M2, use one local milestone branch and preserve a runnable commit for every owner playtest. This adds small commits but enables comparisons and rollback. Agents may make local milestone commits autonomously. The owner controls integration, publishing and destructive operations. See [permissions](../AGENTS.md#git-and-version-control) and [workflow](development.md#workflow).

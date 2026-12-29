@@ -50,7 +50,7 @@ Maintain one record per feature, including iterations, tests and reviews. Docume
 
 ## Milestone status updates
 
-The agent leading the milestone updates its current status at each transition, before continuing work or handing off. Keep the milestone header, project status and roadmap consistent. Update affected feature records and README entries where their own scope or status changes. Preserve earlier iteration notes as history. A feature spanning multiple milestones can remain open after one milestone is accepted.
+The agent leading the milestone updates its current status at each transition, before continuing work or handing off. Keep the milestone header, project status and roadmap consistent. Keep current progress in project status, scope in the roadmap, and evidence in milestone and feature records. Update README navigation when records move or appear. Preserve earlier iteration notes as history. A feature spanning multiple milestones can remain open after one milestone is accepted.
 
 | Event | Required update |
 | --- | --- |
@@ -60,16 +60,22 @@ The agent leading the milestone updates its current status at each transition, b
 | Review concludes | Link the verdict. Mark ready for playtesting only once required checks, review and documentation are complete. Include playtest steps. |
 | Changes requested or work blocked | Record the reason and next action. Return to development for fixes and repeat affected checks and review. |
 | Owner accepts | Record exact feedback, tested version, deferred items and next step. Mark only the accepted scope complete. |
-| Authorized commit completes | Verify the recorded work is traceable through Git history. Report the commit ID and include it in the next handoff update. |
+| Local commit completes | Verify the recorded work is traceable through Git history. Report the commit ID and include it in the next handoff update. |
 
 Before pausing, compare current summaries against the latest evidence. Resolve stale labels in the work you own. Flag discrepancies in another active milestone to the owner without editing that work.
 
 ## Git and version control
 
-Preserve uncommitted work. Without explicit authorization, do not commit, merge, push, publish, rewrite history or discard changes. Never stage unrelated changes to run checks. Use `git diff --check` for unstaged changes and inspect new files separately. Run `sh scripts/check.sh` for staged changes.
+Follow the [milestone workflow](docs/development.md#workflow). Keep main runnable at the latest accepted gameplay.
+
+- Agents may edit in-scope code, run tests, add documented free dependencies under the rules above, create a local milestone branch from main and commit their own work on that branch without asking again.
+- Use one branch per milestone, e.g. `milestone/m02-swimming`. Check the branch and working tree first. Preserve other sessions' work and use a separate worktree for simultaneous changes when needed.
+- Before each owner playtest, save the exact runnable iteration as a local commit. Verify that required tests and independent review cover it. Link the commit from the milestone record and report its ID. Keep prior playable commits reachable.
+- Require explicit owner authorization for commits outside the active milestone branch, merges into main, pushes, tags, releases, publishing, branch deletion, history rewrites and discarding changes. Owner acceptance alone grants none of these permissions.
+- Check `git diff --check` and inspect new files. Stage only intended paths, inspect `git diff --cached` and run `sh scripts/check.sh`. After an authorized push, verify the remote commit and CI result for that exact revision.
 
 ## Definition of done
 
 - Report what changed, actual verification results, material assumptions and anything still unverified. Keep the recorded status accurate.
 - Mark a feature ready for owner playtesting only after required checks and independent review pass and documentation is current. Provide steps to reproduce the experience and explain what to observe.
-- Only the owner can accept the experience. Record their feedback and the tested version. Acceptance does not grant permission to commit or publish.
+- Only the owner can accept the experience. Record their feedback and the tested version. Record acceptance separately from integration and publication approvals.

@@ -18,11 +18,11 @@ In Chinese feature records, describe expected behavior in Chinese. Link to Engli
 ## Workflow
 
 1. Define one observable change and a pass condition. For tooling, specify inputs and expected outputs.
-2. Small fixes and documentation can go directly on main. Use a branch for risky experiments, engine upgrades or multi-commit features, e.g. `git switch -c experiment/movement`. Solo work does not require a pull request.
-3. Build the smallest playable change with placeholder assets. Keep unrelated cleanup separate.
-4. Verify the normal path, an edge case and reset behavior. Reproduce bugs before fixing them and repeat the same steps afterward.
-5. Complete the applicable review below. With authorization, stage intended files with `git add -- path`, inspect `git diff --cached` and run `sh scripts/check.sh`. Keep commits focused. Use feat, fix, docs, test, refactor or chore, e.g. `fix: reset momentum on restart`.
-6. Merge successful experiments into main only with authorization. Recheck affected paths. Record failed experiments before deciding whether to retain the branch. Keep main runnable once a playable build exists.
+2. Check Git status, the current branch and active worktrees. Start from the accepted main baseline with `git switch -c milestone/m02-swimming` (adapt the name per milestone). Resume an existing branch after verifying its base. Keep concurrent work isolated. Do not switch another active session's checkout. A pull request is optional.
+3. Build small playable changes. Verify the normal path, edge cases and reset. Reproduce bugs before fixing them. Agents may commit their own work locally on the active milestone branch. Direct main commits, including maintenance, require explicit owner authorization. Follow the [Git permissions](../AGENTS.md#git-and-version-control).
+4. Stage intended paths with `git add -- path`, inspect `git diff --cached` and run `sh scripts/check.sh`. Use focused English messages with feat, fix, docs, test, refactor or chore, e.g. `fix: reset momentum on restart`.
+5. Save every owner-facing iteration as a separate, runnable commit before sharing it. Run `pnpm check` and obtain independent review of the same code. If the review covered a working diff, verify all reviewed files match the commit. Record the branch, commit ID, checks, review and playtest steps in the milestone record. Save the reference in a subsequent documentation update. Recheck changed code and retain previous iterations for comparison.
+6. Record the owner's acceptance and deferred criteria. With explicit merge approval, integrate the accepted milestone into main while preserving iteration commits. Verify the resulting build. Obtain push authorization and verify the remote branch and GitHub Actions result by commit ID. Record the run link at the next handoff. A successful build does not imply deployment.
 
 ## Code style
 
@@ -40,7 +40,7 @@ Record author, source URL, license, modifications and attribution requirements b
 
 ## Documentation
 
-Start each feature from the [template](feature_template.md) in docs/features/fNNN_name.md. Register its ID, link and status in the [README](../README.md). Keep F001 at its existing path. Append iterations and bug fixes without erasing earlier conclusions. Document local choices in the feature and cross-feature decisions in the [decision log](decisions.md). Include rationale and trade-offs. Link superseding decisions both ways. Update the [dependency register](dependencies.md) alongside dependency changes. Deliver documentation with the change.
+Start each feature from the [template](feature_template.md) in docs/features/fNNN_name.md. Register its ID, link and purpose in the [README](../README.md). Keep F001 at its existing path. Append iterations and bug fixes without erasing earlier conclusions. Document local choices in the feature and cross-feature decisions in the [decision log](decisions.md). Include rationale and trade-offs. Link superseding decisions both ways. Update the [dependency register](dependencies.md) alongside dependency changes. Deliver documentation with the change.
 
 ## Testing and independent review
 
@@ -48,7 +48,7 @@ Start each feature from the [template](feature_template.md) in docs/features/fNN
 2. For documentation, run `node --test scripts/docs.test.mjs`, check Git whitespace and inspect meaning and new files manually. Once the web project exists, require formatting, linting, type checks, Vitest and a production build. For interaction or rendering changes, also run Playwright and record browser, device and screenshots. Mark unavailable checks as unverified.
 3. For each feature, fix, dependency or engineering configuration change, have an agent independent of implementation review the exact revision. Supply the feature record, complete diff including new files and test evidence. Verify key tests against acceptance criteria, regressions, edge cases, dependencies, resource disposal and documentation. Documentation-only changes may be self-reviewed.
 4. Link the English review from the feature or decision. Include reviewer, revision, locations, impact, reproduction steps and verdict. Incorrect behavior, missing critical tests and security issues block approval. Rerun affected tests after fixes and request independent review of the latest diff. If unavailable, mark review pending. Self-review cannot replace independent review.
-5. After tests and review pass, provide playtest instructions. Record the owner's exact feedback, revision and next step. Only the owner can accept the experience. Acceptance does not authorize a commit or release.
+5. After tests and review pass, provide playtest instructions. Record the owner's exact feedback, revision and next step. Only the owner can accept the experience. Acceptance does not authorize merging or releasing.
 
 ## Milestone handoffs
 
@@ -66,4 +66,4 @@ Write planning, handoff and owner-facing milestone records in Chinese. Keep tech
 1. **Resume.** Compare the snapshot with `git status --short --branch`, `git log -3 --oneline`, staged and unstaged diffs and relevant new files. Verify the referenced baseline with `git show --stat <revision>`. Resolve discrepancies from the files and recorded evidence. Flag missing approvals or conflicting scope.
 2. **Plan.** Confirm open product decisions with the owner. Define one testable outcome, exclusions and acceptance steps before implementation. Preserve the distinction between proposals and commitments.
 3. **Pause or finish.** Update the snapshot whenever progress, blockers or scope change, including mid-milestone. Record the tested revision or base plus pending paths, commands and results, review status, owner feedback and the first concrete next action. Distinguish local checks, hosted CI and deployment. Link durable evidence or give reproduction steps for ignored artifacts.
-4. **Verify.** Follow links from README, run `node --test scripts/docs.test.mjs` and check whitespace. Confirm a new reader can identify what runs, what remains uncertain and where to resume. Do not mark work accepted without owner feedback. Commit or push only with explicit authorization.
+4. **Verify.** Follow links from README, run `node --test scripts/docs.test.mjs` and check whitespace. Confirm a new reader can identify what runs, what remains uncertain and where to resume. Do not mark work accepted without owner feedback. Apply the [Git permissions](../AGENTS.md#git-and-version-control) for local checkpoints and remote operations.

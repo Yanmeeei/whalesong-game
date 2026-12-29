@@ -8,12 +8,12 @@ Start with [project status](docs/project_status.md) for the last verified build,
 
 ## Project records
 
-| Record | Status |
+| Record | Purpose |
 | --- | --- |
-| [M0 Engineering foundation](docs/milestone_0.md) | Accepted locally, hosted CI pending |
-| [M1 Whale shape and swimming motion](docs/milestones/m01.md) | Accepted locally after iteration 2 |
-| [F001 Dive into the deep](docs/prototype.md) | Open, player-controlled diving remains a draft |
-| [Decision log](docs/decisions.md) | Web stack and workflow agreed |
+| [M0 Engineering foundation](docs/milestone_0.md) | Web toolchain and reef scene |
+| [M1 Whale shape and swimming motion](docs/milestones/m01.md) | Whale model, animation and playtest evidence |
+| [F001 Dive into the deep](docs/prototype.md) | Design and acceptance criteria for diving |
+| [Decision log](docs/decisions.md) | Design and engineering decisions |
 | [Dependencies](docs/dependencies.md) | Installed versions and licenses |
 | [Feature template](docs/feature_template.md) | Start new feature records here |
 
@@ -43,4 +43,4 @@ pnpm dev
 
 Open the local URL printed by Vite in a WebGL 2 browser. Use Pause and Resume to toggle motion. After a 12-second swim, use Replay to restart. The scene starts paused when reduced motion is enabled.
 
-Run `pnpm check` for formatting, lint, types, documentation, unit tests, production build and a Chromium smoke test. The test starts its own preview on port 4173 and saves screenshots under test-results/. Use `pnpm test` for unit tests alone or `pnpm build` followed by `pnpm preview` for manual production checks. GitHub Actions runs the same checks on push and pull request.
+Run `pnpm check` for formatting, lint, types, documentation, unit tests, production build and Chromium browser tests. The test starts its own preview on port 4173 and saves screenshots under test-results/. Use `pnpm test` for unit tests alone or `pnpm build` followed by `pnpm preview` for manual production checks. GitHub Actions runs the same checks on push and pull request.
