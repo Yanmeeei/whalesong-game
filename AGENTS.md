@@ -42,6 +42,22 @@ Follow existing structure and formatting. Avoid unrelated refactors, bulk format
 
 Maintain one record per feature, including iterations, tests and reviews. Document local decisions there and cross-feature decisions in the [decision log](docs/decisions.md). Include reasons and trade-offs. Update documentation alongside changes to behavior, conventions or startup instructions.
 
+## Milestone status updates
+
+The agent leading the milestone updates its current status at each transition, before continuing work or handing off. Keep the milestone header, project status and roadmap consistent. Update affected feature records and README entries where their own scope or status changes. Preserve earlier iteration notes as history. A feature spanning multiple milestones can remain open after one milestone is accepted.
+
+| Event | Required update |
+| --- | --- |
+| Owner confirms scope | Replace the draft summary with confirmed goals, exclusions and acceptance criteria. Identify decisions still open. |
+| Implementation begins | Mark the milestone in progress and record the active task and next step. |
+| Implementation finishes | Record the tested revision or working diff, check results and gaps. Mark independent review pending where required. |
+| Review concludes | Link the verdict. Mark ready for playtesting only once required checks, review and documentation are complete. Include playtest steps. |
+| Changes requested or work blocked | Record the reason and next action. Return to development for fixes and repeat affected checks and review. |
+| Owner accepts | Record exact feedback, tested version, deferred items and next step. Mark only the accepted scope complete. |
+| Authorized commit completes | Verify the recorded work is traceable through Git history. Report the commit ID and include it in the next handoff update. |
+
+Before pausing, compare current summaries against the latest evidence. Resolve stale labels in the work you own. Flag discrepancies in another active milestone to the owner without editing that work.
+
 ## Git and version control
 
 Preserve uncommitted work. Without explicit authorization, do not commit, merge, push, publish, rewrite history or discard changes. Never stage unrelated changes to run checks. Use `git diff --check` for unstaged changes and inspect new files separately. Run `sh scripts/check.sh` for staged changes.
