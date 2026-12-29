@@ -4,6 +4,8 @@
 
 Whalesong is a personal, web-based 3D whale simulator to share with friends. Keep the deep ocean dark and mysterious. The player feels safe because they can see and feel the immense size of the whale they control. Use the third-person camera, block art, movement and environmental cues to convey that scale. Prioritize immersion and atmosphere when weighing new mechanics. See [F001](docs/prototype.md) for the first playtest.
 
+Keep exploration self-directed. Exclude quest systems, combat, leveling and survival pressure from future designs. See [D009](docs/decisions.md#d009--self-directed-exploration-accepted).
+
 ## Respect natural whale behavior
 
 Before designing or changing how whales move, dive, breathe, communicate or interact, consult reliable research on the relevant species and behavior. Distinguish observed behavior from assumptions, especially when drawing on another species. In the feature record, cite the sources and explain any simplifications made for playability, visual clarity or atmosphere. See [D008](docs/decisions.md#d008--natural-whale-behavior-accepted).

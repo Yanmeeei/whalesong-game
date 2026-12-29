@@ -4,7 +4,7 @@ Whalesong is a third-person 3D whale simulator for the web. The first prototype 
 
 ## Resume work
 
-Start with [project status](docs/project_status.md) for the last verified build, open decisions and next action. The [roadmap](docs/roadmap.md) separates planned work from proposals. Follow the [handoff procedure](docs/development.md#milestone-handoffs) when switching conversations.
+Start with [project status](docs/project_status.md) for the last verified build, open decisions and next action. The [roadmap](docs/roadmap.md) separates planned work from proposals. The [backlog](docs/backlog.md) holds unscheduled ideas. Follow the [handoff procedure](docs/development.md#milestone-handoffs) when switching conversations.
 
 ## Project records
 

@@ -33,3 +33,7 @@ Work can span conversations and agents. Keep the latest resumption point in [pro
 ## D008 · Natural whale behavior (accepted)
 
 The owner adopted respect for natural whale behavior as a long-term design principle after reviewing head movement in [M1](milestones/m01.md). Ground gameplay in research and document where the simulation departs from observations. This keeps design choices open to revision when evidence is limited or species differ. For example, [F001](prototype.md) uses measurements from toothed whales to approximate the motion of a whale whose species remains unspecified. See the [agent instructions](../AGENTS.md#respect-natural-whale-behavior).
+
+## D009 · Self-directed exploration (accepted)
+
+The owner ruled out quest systems, combat, leveling and survival pressure across the project. Swimming, curiosity and the ocean itself should give players reasons to explore. This leaves discovery and movement to sustain interest without mandatory objectives or progression rewards. Under [D008](#d008--natural-whale-behavior-accepted), surfacing can express natural behavior while remaining voluntary. Avoid hunger meters, oxygen deadlines and death penalties. See the [roadmap](roadmap.md) and [backlog](backlog.md).
