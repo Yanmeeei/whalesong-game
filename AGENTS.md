@@ -23,9 +23,15 @@ Work toward one verifiable goal at a time. Prefer small, maintainable, testable 
 - Consult the owner before changing creative direction, core player experience, scope, engine or long-term architecture. Leave asset licensing decisions to the owner.
 - You may add necessary free dependencies after checking and documenting them in the [dependency register](docs/dependencies.md). Ask first if payment, unclear licensing or external transfer of user data is involved.
 
+## Starting and handing off work
+
+- Read [README.md](README.md) and the [development guide](docs/development.md) first, then inspect Git status and relevant diffs. Read [project status](docs/project_status.md), the [roadmap](docs/roadmap.md) and the linked records relevant to the task. Reconcile the baseline with Git before resuming. Assume no prior conversation is available.
+- Treat roadmap proposals as open questions. Check the recorded scope and owner feedback before implementing a milestone.
+- Follow the [handoff procedure](docs/development.md#milestone-handoffs) at milestones and mid-stage pauses. Save changed decisions, evidence, unfinished work and the next concrete action in the repository. Keep the handoff usable without transcripts or local-only artifacts.
+
 ## Engineering guidelines
 
-Read [README.md](README.md) and the [development guide](docs/development.md) first, then inspect Git status and relevant diffs. Follow existing structure and formatting. Avoid unrelated refactors, bulk formatting and unrelated asset edits. Use the appropriate tools for generated files.
+Follow existing structure and formatting. Avoid unrelated refactors, bulk formatting and unrelated asset edits. Use the appropriate tools for generated files.
 
 ## Testing and quality assurance
 

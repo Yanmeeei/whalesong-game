@@ -49,3 +49,21 @@ Start each feature from the [template](feature_template.md) in docs/features/fNN
 3. For each feature, fix, dependency or engineering configuration change, have an agent independent of implementation review the exact revision. Supply the feature record, complete diff including new files and test evidence. Verify key tests against acceptance criteria, regressions, edge cases, dependencies, resource disposal and documentation. Documentation-only changes may be self-reviewed.
 4. Link the English review from the feature or decision. Include reviewer, revision, locations, impact, reproduction steps and verdict. Incorrect behavior, missing critical tests and security issues block approval. Rerun affected tests after fixes and request independent review of the latest diff. If unavailable, mark review pending. Self-review cannot replace independent review.
 5. After tests and review pass, provide playtest instructions. Record the owner's exact feedback, revision and next step. Only the owner can accept the experience. Acceptance does not authorize a commit or release.
+
+## Milestone handoffs
+
+Use one main conversation per milestone by default. A new conversation can resume at any point. Keep the following records usable without chat history.
+
+| Record | What belongs there |
+| --- | --- |
+| [Project status](project_status.md) | Replace the current snapshot with the last verified baseline, active work, open questions, blockers and next action. |
+| [Roadmap](roadmap.md) | Keep the intended sequence and links. Label proposals explicitly. |
+| [Milestone template](milestones/template.md) | Create docs/milestones/mNN.md for each new stage. Keep M0 at its original path. Append scope, evidence and owner feedback by iteration. |
+| Feature and decision records | Keep behavior and rationale at their original links. A feature can span milestones. |
+
+Write planning, handoff and owner-facing milestone records in Chinese. Keep technical decisions and review reports in English.
+
+1. **Resume.** Compare the snapshot with `git status --short --branch`, `git log -3 --oneline`, staged and unstaged diffs and relevant new files. Verify the referenced baseline with `git show --stat <revision>`. Resolve discrepancies from the files and recorded evidence. Flag missing approvals or conflicting scope.
+2. **Plan.** Confirm open product decisions with the owner. Define one testable outcome, exclusions and acceptance steps before implementation. Preserve the distinction between proposals and commitments.
+3. **Pause or finish.** Update the snapshot whenever progress, blockers or scope change, including mid-milestone. Record the tested revision or base plus pending paths, commands and results, review status, owner feedback and the first concrete next action. Distinguish local checks, hosted CI and deployment. Link durable evidence or give reproduction steps for ignored artifacts.
+4. **Verify.** Follow links from README, run `node --test scripts/docs.test.mjs` and check whitespace. Confirm a new reader can identify what runs, what remains uncertain and where to resume. Do not mark work accepted without owner feedback. Commit or push only with explicit authorization.

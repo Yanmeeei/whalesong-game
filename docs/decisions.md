@@ -25,3 +25,7 @@ Preserve creative intent in Chinese and keep engineering records consistent in E
 ## D006 · M0 tooling compatibility (accepted)
 
 Use Node 24 and pnpm 11.25.0 locally and in CI. TypeScript 7 exceeded the supported peer range of typescript-eslint 8.77.0. Use TypeScript 6.0.3 until the parser supports a newer compiler. This defers compiler features and keeps lint and type checks compatible. See [M0](milestone_0.md).
+
+## D007 · Repository handoffs (accepted)
+
+Work can span conversations and agents. Keep the latest resumption point in [project status](project_status.md) and retain evidence in milestone and feature records. Use one main conversation per milestone by default. The snapshot can drift, so reconcile it with Git on entry and refresh it at meaningful checkpoints. See [handoffs](development.md#milestone-handoffs).

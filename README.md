@@ -2,6 +2,10 @@
 
 Whalesong is a third-person 3D whale simulator for the web. The first prototype explores how a whale's size can make a dark, unfamiliar ocean feel safe. We chose Three.js and TypeScript. The M0 scene demonstrates rendering and motion controls. Whale gameplay is planned for F001.
 
+## Resume work
+
+Start with [project status](docs/project_status.md) for the last verified build, open decisions and next action. The [roadmap](docs/roadmap.md) separates planned work from proposals. Follow the [handoff procedure](docs/development.md#milestone-handoffs) when switching conversations.
+
 ## Project records
 
 | Record | Status |
