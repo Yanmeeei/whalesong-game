@@ -1,0 +1,23 @@
+# Decision log
+
+Append numbered entries with status, context, choice, trade-offs and related records. Acceptance records a choice. See the [README](../README.md) for implementation progress.
+
+## D001 · Perspective and block art (accepted)
+
+Keep the deep ocean mysterious. A third-person view lets players see the whale's size and feel safe. Use block art for the prototype and as the default direction for the finished game. Limited geometric detail puts more weight on silhouettes, motion and scale references. Validate in [F001](prototype.md).
+
+## D002 · Web stack (accepted, implementation pending)
+
+Friends should be able to play through a link, and agents should be able to inspect models and logic directly. Use TypeScript, Three.js and Vite. Separate movement from rendering. Defer ECS and UI frameworks. We will manage the camera, update loop and graphics resources ourselves. See [planned tools](dependencies.md). Plan to run checks in GitHub Actions. Hosting remains open.
+
+## D003 · Quality and delivery (accepted)
+
+Maintain one record per feature across iterations. Automate repeatable checks, use independent agent review for implementation and leave experience acceptance to the owner. Review adds time, so documentation-only changes allow self-review. See the [development guide](development.md).
+
+## D004 · Dependencies (accepted)
+
+Agents may add necessary free dependencies to reduce routine decisions for the owner. Track additions, upgrades and removals in the [register](dependencies.md) to manage maintenance and licensing costs.
+
+## D005 · Working languages (accepted)
+
+Preserve creative intent in Chinese and keep engineering records consistent in English. Readers will cross language boundaries when tracing a feature to its implementation. Link records and summarize reviews in Chinese to avoid maintaining parallel translations. The [language policy](development.md#language-policy) defines the rules.

@@ -1,24 +1,51 @@
-# 个人开发约定
+# Development guide
 
-## 从想法到提交
+## Language policy
 
-1. **定范围**。写一句玩家能观察到的变化，再写一个通过条件。工具任务则写出预期输入和输出。
-2. **选分支**。小修复和文档可直接在 main 上完成。高风险实验、引擎升级或跨多次提交的功能用独立分支，例如 `git switch -c experiment/movement`。个人开发无需 PR。
-3. **实现**。先做最小可试玩版本，用占位资源验证手感。把无关的清理留给另一次提交。
-4. **验证**。检查正常路径、一个边界情况和重开后的状态。修复缺陷时先复现，再用同样步骤复测。能稳定复现的纯逻辑问题优先补自动化测试。
-5. **提交**。用 `git add -- 文件路径` 选择文件，查看 `git diff --cached` 并运行 `sh scripts/check.sh`。一次提交只解决一个问题。标题用类型加简短描述，例如 `fix: 重开后清空连击计数`。常用类型为 feat、fix、docs、test、refactor、chore。
-6. **收尾**。实验通过后合回 main，重新验证受影响路径。失败时在原型计划里记录观察结果，再决定是否保留分支。已有可玩版本后，保持 main 可启动。
+Use one authoritative version of each document. Choose the language by purpose, including when linking records across languages.
 
-## 代码风格
+| Material | Language |
+| --- | --- |
+| Owner conversations, progress updates and review summaries | Chinese |
+| Game design, art direction, feature requirements, playtest instructions, feedback and acceptance decisions | Chinese |
+| README, AGENTS.md, engineering guides, technical designs, dependency records and decision log entries | English |
+| Code, identifiers, comments, filenames, directories, configuration, JSON keys and data fields | English |
+| Branch names, commit messages, test cases, diagnostics, logs and independent review reports | English |
+| Player-facing text | Use stable English keys and localized values for each supported language. |
 
-- 手写文本统一 UTF-8、LF、末尾换行，清除行尾空格。默认缩进 4 个空格，JSON 和 YAML 用 2 个。编辑器读取根目录 .editorconfig。语言官方格式化器和引擎强制格式优先，确定工具后更新配置。
-- 代码标识符用英文，大小写遵循所选语言惯例。函数名表达动作，布尔值表达判断，带单位的参数写明单位，例如 cooldown_seconds。注释说明设计原因、特殊限制或边界条件。
-- 将输入、游戏规则和显示效果分开处理。每份可变状态明确由谁更新。冷却时间、速度等参数使用具名配置，避免同一数值散落多处。
-- 持续运动按时间计算，物理更新遵循引擎的固定步长机制。需要复现随机行为时记录种子。先测量性能，再优化热点。
+In Chinese feature records, describe expected behavior in Chinese. Link to English tests and review reports. Preserve exact commands, diagnostics, identifiers and original quotes. Provide translations on demand without maintaining duplicate documents.
 
-## 文件与资源
+## Workflow
 
-- 按实际需要创建源码和资源目录。自建路径默认使用小写英文和下划线，遵守引擎目录要求。避免仅靠大小写区分文件。
-- 本机草稿放在根目录 local/，导出包放在 exports/。两者均已忽略。提交可重建项目所需的源文件、配置、依赖锁文件和必要的引擎元数据。
-- 引入第三方资源时，在资源旁记录作者、来源链接、许可证、修改和署名要求。授权不明的素材先留在本地。大型二进制文件首次提交前评估 Git LFS 和远端配额。
-- 密钥放在本地环境中。示例配置 .env.example 只写占位值。文件名检查无法识别普通文件中写入的密钥。
+1. Define one observable change and a pass condition. For tooling, specify inputs and expected outputs.
+2. Small fixes and documentation can go directly on main. Use a branch for risky experiments, engine upgrades or multi-commit features, e.g. `git switch -c experiment/movement`. Solo work does not require a pull request.
+3. Build the smallest playable change with placeholder assets. Keep unrelated cleanup separate.
+4. Verify the normal path, an edge case and reset behavior. Reproduce bugs before fixing them and repeat the same steps afterward.
+5. Complete the applicable review below. With authorization, stage intended files with `git add -- path`, inspect `git diff --cached` and run `sh scripts/check.sh`. Keep commits focused. Use feat, fix, docs, test, refactor or chore, e.g. `fix: reset momentum on restart`.
+6. Merge successful experiments into main only with authorization. Recheck affected paths. Record failed experiments before deciding whether to retain the branch. Keep main runnable once a playable build exists.
+
+## Code style
+
+- Use UTF-8, LF, a final newline and no trailing whitespace. Use four spaces by default and two for JSON and YAML. Keep .editorconfig aligned with formatter and engine requirements.
+- Enable strict TypeScript. Validate external data from unknown and declare return types for exports. Never weaken checks, remove assertions or skip tests to get a passing result.
+- Use camelCase for variables and functions, PascalCase for types and classes. Name functions with verbs, booleans as predicates and quantities with units such as cooldownSeconds. Explain design reasons and edge cases in comments. Use Prettier and ESLint.
+- Separate input, simulation and rendering. Give mutable state one owner. Prefer pure movement functions with explicit inputs and time steps. Use fixed steps for physics and elapsed time for continuous motion. Record random seeds for reproduction.
+- Keep tuning values in feature configuration. Prefer composition. Rendering modules own Three.js object creation and disposal. Split files by responsibility without a fixed line limit. Measure before optimizing.
+
+## Files and assets
+
+Create directories as needed. Prefer lowercase names with underscores, respecting tool conventions. Avoid paths that differ only by case. Keep local drafts in local/ and exports in exports/ at the repository root. Both are ignored. Track sources, configuration, lockfiles and required engine metadata.
+
+Record author, source URL, license, modifications and attribution requirements beside third-party assets. Keep assets with unclear rights local. Evaluate Git LFS and remote quotas before adding large binaries. Keep secrets local and use placeholders in .env.example. Filename checks cannot detect embedded secrets.
+
+## Documentation
+
+Start each feature from the [template](feature_template.md) in docs/features/fNNN_name.md. Register its ID, link and status in the [README](../README.md). Keep F001 at its existing path. Append iterations and bug fixes without erasing earlier conclusions. Document local choices in the feature and cross-feature decisions in the [decision log](decisions.md). Include rationale and trade-offs. Link superseding decisions both ways. Update the [dependency register](dependencies.md) alongside dependency changes. Deliver documentation with the change.
+
+## Testing and independent review
+
+1. Map acceptance criteria to tests before implementation. Write a failing regression test before fixing a reproducible bug. Fix inputs, time and random seeds for motion tests.
+2. For documentation, run `node --test scripts/docs.test.mjs`, check Git whitespace and inspect meaning and new files manually. Once the web project exists, require formatting, linting, type checks, Vitest and a production build. For interaction or rendering changes, also run Playwright and record browser, device and screenshots. Mark unavailable checks as unverified.
+3. For each feature, fix, dependency or engineering configuration change, have an agent independent of implementation review the exact revision. Supply the feature record, complete diff including new files and test evidence. Verify key tests against acceptance criteria, regressions, edge cases, dependencies, resource disposal and documentation. Documentation-only changes may be self-reviewed.
+4. Link the English review from the feature or decision. Include reviewer, revision, locations, impact, reproduction steps and verdict. Incorrect behavior, missing critical tests and security issues block approval. Rerun affected tests after fixes and request independent review of the latest diff. If unavailable, mark review pending. Self-review cannot replace independent review.
+5. After tests and review pass, provide playtest instructions. Record the owner's exact feedback, revision and next step. Only the owner can accept the experience. Acceptance does not authorize a commit or release.

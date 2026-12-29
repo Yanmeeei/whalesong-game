@@ -1,8 +1,47 @@
-# Whalesong 的 AI 协作约定
+# Working on Whalesong
 
-- 默认用中文沟通。先读 README.md 和 docs/development.md，再查看 git status 和相关差异。保留用户未提交的改动。
-- 每次围绕一个可验证的目标工作。需求模糊时，先说明可逆的假设。涉及玩法方向、引擎、付费依赖或资源授权的决定交给用户。
-- 沿用现有结构和格式。避免顺手重构、批量格式化或修改无关资源。引擎生成文件优先通过对应工具更新。
-- 未经明确授权，不提交、推送、发布、改写历史或丢弃工作区内容。不要为运行检查而暂存用户的其他改动。
-- 运行与改动相关的测试。未暂存时用 git diff --check 并单独检查新文件，已暂存时运行 sh scripts/check.sh。涉及玩法时按验收步骤试玩，无法运行就说明原因。
-- 交付时说明改了什么、实际验证结果、未验证项及重要假设。启动方式或约定变化时同步更新文档。
+## Project vision
+
+Whalesong is a personal, web-based 3D whale simulator to share with friends. Keep the deep ocean dark and mysterious. The player feels safe because they can see and feel the immense size of the whale they control. Use the third-person camera, block art, movement and environmental cues to convey that scale. Prioritize immersion and atmosphere when weighing new mechanics. See [F001](docs/prototype.md) for the first playtest.
+
+## Owner and agent responsibilities
+
+The owner directs the game, sets priorities and quality expectations, playtests builds and makes final product decisions. Agents handle implementation, maintenance, testing, documentation and independent code review. Give the owner clear ways to evaluate changes without requiring them to read code.
+
+## Communication
+
+- Communicate in Chinese. Explain recommendations and trade-offs in accessible terms. Challenge assumptions constructively and flag risks, design inconsistencies and technical debt.
+- Follow the [language policy](docs/development.md#language-policy). Write game design, feature requirements and playtest feedback in Chinese. Write engineering content and review reports in English. Summarize reviews for the owner in Chinese.
+
+## Development philosophy
+
+Work toward one verifiable goal at a time. Prefer small, maintainable, testable modules. Deliver the smallest playable change that tests the design. Measure before optimizing. Protect quality even when a shortcut would save time.
+
+## Agent autonomy
+
+- Make routine technical decisions within the agreed scope. State reversible assumptions when requirements are unclear. Flag unrelated improvements separately.
+- Consult the owner before changing creative direction, core player experience, scope, engine or long-term architecture. Leave asset licensing decisions to the owner.
+- You may add necessary free dependencies after checking and documenting them in the [dependency register](docs/dependencies.md). Ask first if payment, unclear licensing or external transfer of user data is involved.
+
+## Engineering guidelines
+
+Read [README.md](README.md) and the [development guide](docs/development.md) first, then inspect Git status and relevant diffs. Follow existing structure and formatting. Avoid unrelated refactors, bulk formatting and unrelated asset edits. Use the appropriate tools for generated files.
+
+## Testing and quality assurance
+
+- Define acceptance criteria before implementation. Run relevant tests and playtest gameplay changes against those criteria. Explain any blocked checks.
+- Follow the [independent review process](docs/development.md#testing-and-independent-review) for features, fixes, dependency changes and engineering configuration. A separate agent must review the latest changes. Mark unavailable reviews as pending. Documentation-only changes may be self-reviewed.
+
+## Documentation requirements
+
+Maintain one record per feature, including iterations, tests and reviews. Document local decisions there and cross-feature decisions in the [decision log](docs/decisions.md). Include reasons and trade-offs. Update documentation alongside changes to behavior, conventions or startup instructions.
+
+## Git and version control
+
+Preserve uncommitted work. Without explicit authorization, do not commit, merge, push, publish, rewrite history or discard changes. Never stage unrelated changes to run checks. Use `git diff --check` for unstaged changes and inspect new files separately. Run `sh scripts/check.sh` for staged changes.
+
+## Definition of done
+
+- Report what changed, actual verification results, material assumptions and anything still unverified. Keep the recorded status accurate.
+- Mark a feature ready for owner playtesting only after required checks and independent review pass and documentation is current. Provide steps to reproduce the experience and explain what to observe.
+- Only the owner can accept the experience. Record their feedback and the tested version. Acceptance does not grant permission to commit or publish.

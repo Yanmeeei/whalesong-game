@@ -1,19 +1,28 @@
 # Whalesong
 
-游戏项目筹备中。玩法、目标平台、引擎和编程语言待定。目前只有开发约定和仓库检查工具，没有可运行的游戏。
+Whalesong is a third-person 3D whale simulator for the web. The first prototype explores how a whale's size can make a dark, unfamiliar ocean feel safe. We chose Three.js and TypeScript. There is no playable build yet.
 
-## 开始一次开发
+## Project records
 
-1. 在 [原型计划](docs/prototype.md) 写下这次想验证的一个问题和验收方法。
-2. 阅读 [开发约定](docs/development.md)。与 AI 协作时，仓库根目录的 [AGENTS.md](AGENTS.md) 提供工作指引。
-3. 完成改动并验证后，按文件暂存，再在仓库根目录运行以下命令（需要 Git 和 POSIX shell）。
+| Record | Status |
+| --- | --- |
+| [F001 Dive into the deep](docs/prototype.md) | Draft, pending implementation |
+| [Decision log](docs/decisions.md) | Web stack and workflow agreed |
+| [Dependencies](docs/dependencies.md) | Planned tools only |
+| [Feature template](docs/feature_template.md) | Start new feature records here |
+
+## Working on Whalesong
+
+Read the [development guide](docs/development.md) and [agent instructions](AGENTS.md). Follow the [language policy](docs/development.md#language-policy) for new material. Record the goal and acceptance criteria in the relevant feature record before implementation.
+
+Run these checks from the repository root with Node.js, Git and a POSIX shell.
 
 ```sh
+node --test scripts/docs.test.mjs
 git status --short
-git diff --cached --stat
-sh scripts/check.sh
+git diff --check
 ```
 
-检查只覆盖暂存内容的空白错误和常见敏感文件名。提交前仍需查看 `git diff --cached`，确认内容和资源来源。
+The documentation tests check local links and feature IDs in this index. Inspect new files separately. After staging the intended files, run `sh scripts/check.sh` to check whitespace and common secret filenames. Review `git diff --cached` and verify asset provenance before committing.
 
-选定引擎后，在这里补充工具版本、启动、测试和构建命令。
+Add tool versions and instructions for running, testing and building the game here when the web project is ready.
