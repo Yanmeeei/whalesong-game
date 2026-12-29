@@ -11,3 +11,7 @@ Thumbs.db
 *.key
 /local/
 /exports/
+node_modules/
+dist/
+test-results/
+playwright-report/

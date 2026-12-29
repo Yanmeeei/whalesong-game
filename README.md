@@ -1,14 +1,15 @@
 # Whalesong
 
-Whalesong is a third-person 3D whale simulator for the web. The first prototype explores how a whale's size can make a dark, unfamiliar ocean feel safe. We chose Three.js and TypeScript. There is no playable build yet.
+Whalesong is a third-person 3D whale simulator for the web. The first prototype explores how a whale's size can make a dark, unfamiliar ocean feel safe. We chose Three.js and TypeScript. The M0 scene demonstrates rendering and motion controls. Whale gameplay is planned for F001.
 
 ## Project records
 
 | Record | Status |
 | --- | --- |
+| [M0 Engineering foundation](docs/milestone_0.md) | Accepted locally, hosted CI pending |
 | [F001 Dive into the deep](docs/prototype.md) | Draft, pending implementation |
 | [Decision log](docs/decisions.md) | Web stack and workflow agreed |
-| [Dependencies](docs/dependencies.md) | Planned tools only |
+| [Dependencies](docs/dependencies.md) | Installed versions and licenses |
 | [Feature template](docs/feature_template.md) | Start new feature records here |
 
 ## Working on Whalesong
@@ -25,4 +26,16 @@ git diff --check
 
 The documentation tests check local links and feature IDs in this index. Inspect new files separately. After staging the intended files, run `sh scripts/check.sh` to check whitespace and common secret filenames. Review `git diff --cached` and verify asset provenance before committing.
 
-Add tool versions and instructions for running, testing and building the game here when the web project is ready.
+## Run the scene
+
+Use Node.js 24 and pnpm 11.25.0. With Node installed, run `npm install --global pnpm@11.25.0` if needed.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
+pnpm dev
+```
+
+Open the local URL printed by Vite in a WebGL 2 browser. Use Pause and Resume to toggle motion. The scene starts paused when reduced motion is enabled.
+
+Run `pnpm check` for formatting, lint, types, documentation, unit tests, production build and a Chromium smoke test. The test starts its own preview on port 4173 and saves screenshots under test-results/. Use `pnpm test` for unit tests alone or `pnpm build` followed by `pnpm preview` for manual production checks. GitHub Actions runs the same checks on push and pull request.

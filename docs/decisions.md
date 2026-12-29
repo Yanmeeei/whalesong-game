@@ -21,3 +21,7 @@ Agents may add necessary free dependencies to reduce routine decisions for the o
 ## D005 · Working languages (accepted)
 
 Preserve creative intent in Chinese and keep engineering records consistent in English. Readers will cross language boundaries when tracing a feature to its implementation. Link records and summarize reviews in Chinese to avoid maintaining parallel translations. The [language policy](development.md#language-policy) defines the rules.
+
+## D006 · M0 tooling compatibility (accepted)
+
+Use Node 24 and pnpm 11.25.0 locally and in CI. TypeScript 7 exceeded the supported peer range of typescript-eslint 8.77.0. Use TypeScript 6.0.3 until the parser supports a newer compiler. This defers compiler features and keeps lint and type checks compatible. See [M0](milestone_0.md).
