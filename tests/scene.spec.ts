@@ -143,7 +143,9 @@ test("steers from rest, banks on a glide and releases steering on pause and rese
         for (let i = 0; i < n; i++) await page.clock.fastForward(100);
     };
     await page.keyboard.down("d");
-    await tick(30);
+    await tick(8);
+    await page.screenshot({ path: info.outputPath("enter-right.png") });
+    await tick(22);
     expect(await heading()).toBeLessThan(-0.15);
     await page.screenshot({ path: info.outputPath("slow-right.png") });
     await page.keyboard.press("r");
@@ -154,7 +156,9 @@ test("steers from rest, banks on a glide and releases steering on pause and rese
     await tick(80);
     await page.keyboard.up("w");
     await page.keyboard.down("a");
-    await tick(35);
+    await tick(20);
+    await page.screenshot({ path: info.outputPath("trim-left.png") });
+    await tick(15);
     expect(await heading()).toBeGreaterThan(0.45);
     await page.screenshot({ path: info.outputPath("glide-left.png") });
     await page.getByRole("button", { name: "Pause" }).click();

@@ -1,4 +1,5 @@
 import * as T from "three";
+import { straight, type TurnPose } from "./turn";
 import { spineHeight } from "./swim";
 
 // Half-width and half-height of each transverse slice, nose to tail.
@@ -35,7 +36,7 @@ export function createWhale(): {
         seconds: number,
         effort?: number,
         braking?: number,
-        lean?: number,
+        turn?: TurnPose,
     ) => void;
     dispose: () => void;
 } {
@@ -117,20 +118,44 @@ export function createWhale(): {
         return slice;
     });
     body.position.set(0, 1.4, -8);
-    function pose(seconds: number, effort = 1, braking = 0, lean = 0) {
+    const neutral = straight();
+    function pose(
+        seconds: number,
+        effort = 1,
+        braking = 0,
+        turn: TurnPose = neutral,
+    ) {
+        const { lean, shoulder, tail, phase } = turn;
         body.rotation.order = "YXZ";
         body.rotation.z = lean * T.MathUtils.degToRad(25);
+
+        // Raise and reach forward, letting the two fins trim at different times.
+        const trim = Math.abs(shoulder) * (1 - braking);
         for (const fin of flippers) {
+            const side = Math.sign(fin.position.x);
+            const adjustment = Math.sin(phase + side * shoulder * 0.85);
             fin.rotation.x =
                 braking * 0.58 -
-                Math.sign(fin.position.x) * lean * 0.23 * (1 - braking);
+                trim * (0.22 + 0.11 * adjustment + side * shoulder * 0.08);
+            fin.rotation.y =
+                side * trim * (0.21 + 0.1 * Math.cos(phase + side * shoulder));
         }
-        const height = (z: number) => spineHeight(z, seconds) * effort;
+
+        // Let the bend ease aft. Keep the midsection tangent continuous as
+        // the nose starts the next turn and the tail finishes the last one.
+        const relaxed = 1 - effort;
+        const front = lean * (0.94 + relaxed * 0.16 * Math.sin(phase));
+        const aft = tail * (0.95 + relaxed * 0.31 * Math.sin(phase - 1.15));
+        const arch =
+            Math.abs(tail) * (0.21 + relaxed * 0.14 * Math.sin(phase - 1.6));
+        const height = (z: number) =>
+            spineHeight(z, seconds) * effort +
+            arch * (Math.max(0, z) / 5.5) ** 2;
         for (const slice of slices) {
             const z = slice.position.z;
-            // Tangents lead at the nose and trail behind the midsection.
-            slice.position.x = -0.022 * lean * z * z;
-            slice.rotation.y = -Math.atan(0.044 * lean * z);
+            const bend = z < 0 ? front : aft;
+            slice.position.x = -0.022 * bend * z * z;
+            slice.rotation.y = -Math.atan(0.044 * bend * z);
             slice.position.y = height(z);
             slice.rotation.x = -Math.atan2(
                 height(z + 0.25) - height(z - 0.25),

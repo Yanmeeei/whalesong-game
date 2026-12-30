@@ -52,7 +52,7 @@ function draw() {
         swimmer.stroke.waveSeconds,
         ease(swimmer.stroke.tailProgress),
         ease(swimmer.stroke.finProgress),
-        turn.lean,
+        turn,
     );
     canvas.dataset.distance = swimmer.distance.toFixed(4);
     canvas.dataset.heading = turn.heading.toFixed(5);

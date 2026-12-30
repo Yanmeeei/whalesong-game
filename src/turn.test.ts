@@ -32,7 +32,12 @@ it("banks inward, leads with the nose and keeps the whale above the reef and in 
             expect(camera.matrixWorld.elements[1]).toBeCloseTo(0);
             whale.body.rotation.y = 2;
             for (let i = 0; i < 16; i++) {
-                whale.pose(i / 4, 1, i % 2, lean);
+                whale.pose(i / 4, 1, i % 2, {
+                    lean,
+                    shoulder: lean,
+                    tail: lean,
+                    phase: i / 4,
+                });
                 expect(whale.body.rotation.z).toBeCloseTo(
                     (lean * Math.PI * 25) / 180,
                 );
@@ -116,4 +121,57 @@ it("corrects course on a short tap, cancels opposite keys and glides without ext
     expect(s.turn.heading).toBeLessThan(-0.5);
     expect(s.distance).toBe(control.distance);
     expect(s.stroke.tailProgress).toBe(0);
+});
+
+it("delays the tail through a reversal, then settles exactly back to neutral", () => {
+    const s = createSwimmer();
+    run(s, 0.5, { left: true });
+    expect(s.turn.shoulder).toBeLessThan(s.turn.lean);
+    expect(s.turn.tail).toBeLessThan(s.turn.shoulder);
+    expect(s.turn.tail).toBeGreaterThan(0);
+    run(s, 2, { left: true });
+    run(s, 1.5, { right: true });
+    expect(s.turn.lean).toBeLessThan(0);
+    expect(s.turn.tail).toBeGreaterThan(0);
+    run(s, 4);
+    expect([s.turn.lean, s.turn.shoulder, s.turn.tail, s.turn.phase]).toEqual([
+        0, 0, 0, 0,
+    ]);
+});
+
+it("trims both fins and flexes the tail during a steady unpowered turn", () => {
+    const whale = createWhale();
+    const s = createSwimmer();
+    run(s, 12, { forward: true });
+    run(s, 2, { left: true });
+    const tail = whale.body.children.at(-1)!;
+    const fins = whale.body.children[7]!.children.slice(-2);
+    const sample = () => {
+        expect(s.stroke.tailProgress).toBe(0);
+        expect(s.turn.lean).toBe(1);
+        whale.pose(s.stroke.waveSeconds, 0, 0, s.turn);
+        return [
+            tail.position.x,
+            tail.position.y,
+            ...fins.map((fin) => fin.rotation.y),
+        ];
+    };
+    const frames = Array.from({ length: 49 }, () => {
+        run(s, 0.1, { left: true });
+        return sample();
+    });
+    for (const [index, minTravel] of [0.3, 0.2, 0.12, 0.12].entries()) {
+        const values = frames.map((frame) => frame[index]!);
+        expect(Math.max(...values) - Math.min(...values)).toBeGreaterThan(
+            minTravel,
+        );
+        for (let i = 1; i < values.length; i++)
+            expect(Math.abs(values[i]! - values[i - 1]!)).toBeLessThan(0.04);
+    }
+    whale.pose(0, 0, 1, s.turn);
+    for (const fin of fins) {
+        expect(fin.rotation.x).toBeCloseTo(0.58);
+        expect(fin.rotation.y).toBeCloseTo(0);
+    }
+    whale.dispose();
 });

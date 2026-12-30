@@ -1,9 +1,15 @@
-export interface Turn {
+export interface TurnPose {
+    lean: number;
+    shoulder: number;
+    tail: number;
+    phase: number;
+}
+
+export interface Turn extends TurnPose {
     x: number;
     z: number;
     heading: number;
     cameraHeading: number;
-    lean: number;
     tap: number;
     tapTime: number;
 }
@@ -15,6 +21,9 @@ export function straight(): Turn {
         heading: 0,
         cameraHeading: 0,
         lean: 0,
+        shoulder: 0,
+        tail: 0,
+        phase: 0,
         tap: 0,
         tapTime: 0,
     };
@@ -56,5 +65,17 @@ export function steer(
         (turn.heading - turn.cameraHeading) * (1 - Math.exp(-dt / 0.55));
     turn.x -= Math.sin(turn.heading) * speed * dt;
     turn.z -= Math.cos(turn.heading) * speed * dt;
+    // Visual response only. Sample the bend at the fixed simulation rate so
+    // the tail can finish a turn even after the bank has leveled out.
+    turn.shoulder += (turn.lean - turn.shoulder) * (1 - Math.exp(-dt / 0.17));
+    turn.tail += (turn.shoulder - turn.tail) * (1 - Math.exp(-dt / 0.38));
+    if (
+        turn.lean === 0 &&
+        Math.abs(turn.shoulder) + Math.abs(turn.tail) < 0.001
+    ) {
+        turn.shoulder = turn.tail = turn.phase = 0;
+    } else {
+        turn.phase += dt * ((2 * Math.PI) / 5.8);
+    }
     return speed;
 }
