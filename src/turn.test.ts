@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import { PerspectiveCamera, Mesh, Vector3 } from "three";
+import { ease } from "./stroke";
 import { follow } from "./follow";
 import { createWhale } from "./whale";
 import {
@@ -17,13 +18,48 @@ function run(s: Swimmer, seconds: number, input: Partial<SwimInput> = {}) {
     );
 }
 
-it("banks inward, leads with the nose and keeps the whale above the reef and in view", () => {
-    const whale = createWhale();
+function framing(whale: ReturnType<typeof createWhale>) {
     const point = new Vector3();
     let lowerEdge = 0;
     let horizontal = 0,
         vertical = 0,
         bottom = Infinity;
+    let depth = 0;
+    return {
+        include(camera: PerspectiveCamera) {
+            whale.body.updateMatrixWorld();
+            whale.body.traverse((obj) => {
+                if (!(obj instanceof Mesh)) return;
+                for (let j = 0; j < 8; j++) {
+                    point
+                        .set(
+                            (j & 1) - 0.5,
+                            ((j >> 1) & 1) - 0.5,
+                            ((j >> 2) & 1) - 0.5,
+                        )
+                        .applyMatrix4(obj.matrixWorld);
+                    bottom = Math.min(bottom, point.y);
+                    point.project(camera);
+                    depth = Math.max(depth, Math.abs(point.z));
+                    lowerEdge = Math.max(lowerEdge, -point.y);
+                    horizontal = Math.max(horizontal, Math.abs(point.x));
+                    vertical = Math.max(vertical, Math.abs(point.y));
+                }
+            });
+        },
+        verify() {
+            expect(depth).toBeLessThan(1);
+            expect(bottom).toBeGreaterThan(-3);
+            expect(horizontal).toBeLessThan(1);
+            expect(vertical).toBeLessThan(1);
+            expect(lowerEdge).toBeLessThan(0.73);
+        },
+    };
+}
+
+it("banks inward, leads with the nose and keeps the whale above the reef and in view", () => {
+    const whale = createWhale();
+    const bounds = framing(whale);
     for (const aspect of [0.5, 0.98, 16 / 9]) {
         const camera = new PerspectiveCamera(55, aspect, 0.1, 100);
         for (const lean of [-1, 0, 1]) {
@@ -47,32 +83,12 @@ it("banks inward, leads with the nose and keeps the whale above the reef and in 
                 expect(
                     whale.body.children.at(-1)!.rotation.y * lean,
                 ).toBeLessThanOrEqual(0);
-                whale.body.updateMatrixWorld();
-                whale.body.traverse((obj) => {
-                    if (!(obj instanceof Mesh)) return;
-                    for (let j = 0; j < 8; j++) {
-                        point
-                            .set(
-                                (j & 1) - 0.5,
-                                ((j >> 1) & 1) - 0.5,
-                                ((j >> 2) & 1) - 0.5,
-                            )
-                            .applyMatrix4(obj.matrixWorld);
-                        bottom = Math.min(bottom, point.y);
-                        point.project(camera);
-                        lowerEdge = Math.max(lowerEdge, -point.y);
-                        horizontal = Math.max(horizontal, Math.abs(point.x));
-                        vertical = Math.max(vertical, Math.abs(point.y));
-                    }
-                });
+                bounds.include(camera);
             }
         }
     }
     whale.dispose();
-    expect(bottom).toBeGreaterThan(-3);
-    expect(horizontal).toBeLessThan(1);
-    expect(vertical).toBeLessThan(1);
-    expect(lowerEdge).toBeLessThan(0.73);
+    bounds.verify();
 });
 
 it("takes 12–16 seconds to reverse at cruise, then settles on the new course", () => {
@@ -174,4 +190,80 @@ it("trims both fins and flexes the tail during a steady unpowered turn", () => {
         expect(fin.rotation.y).toBeCloseTo(0);
     }
     whale.dispose();
+});
+
+// The 30-second sequence from the independent M2 iteration 5 review.
+function controlsAt(t: number) {
+    return {
+        left: t < 3 || (t >= 10 && t < 16) || (t >= 18 && t < 25),
+        right: (t >= 3 && t < 6) || (t >= 16 && t < 18) || (t >= 25 && t < 28),
+        forward: t >= 6 && t < 18,
+        pressed: t === 6,
+        brake: t >= 26,
+    };
+}
+
+it("preserves the accepted M2 course across frame rates and repeated reversals", () => {
+    // From 16dfdd4: seconds, speed, x, z, heading, lean, camera yaw.
+    const checkpoints = [
+        [3, 0.55, -0.184724, -1.143448, 0.344262, 1, 0.251507],
+        [6, 0.55, -0.82211, -2.662703, 0.254541, -1, 0.334129],
+        [12, 2.466407, -2.90794, -11.162677, 0.491936, 1, 0.379338],
+        [17, 3.132985, -15.009545, -17.038105, 1.612137, 0.2, 1.535024],
+        [19, 2.961264, -21.476675, -17.092861, 1.512126, 0.2, 1.525345],
+        [25, 1.228926, -31.602813, -12.303529, 2.734423, 1, 2.62499],
+        [26, 1.023333, -31.974552, -11.243265, 2.850424, 0.2, 2.790031],
+        [30, 0, -32.078208, -10.893355, 2.85114, 0, 2.8511],
+    ] as const;
+    const states = [30, 60, 120].map((fps) => ({ fps, s: createSwimmer() }));
+    // Compare at each common 1/30-second boundary over four passes.
+    for (let frame = 0; frame < 120 * 30; frame++) {
+        const second = Math.floor(frame / 30) % 30;
+        for (const { fps, s } of states) {
+            const input = controlsAt(second);
+            input.pressed = input.pressed && frame % 30 === 0;
+            for (let i = 0; i < fps / 30; i++)
+                advanceSwimmer(s, input, 1 / fps);
+        }
+        const reference = states[2]!.s;
+        for (const { s } of states.slice(0, 2)) {
+            expect(s.turn).toEqual(reference.turn);
+            expect(s.speed).toEqual(reference.speed);
+            expect(s.stroke).toEqual(reference.stroke);
+        }
+        if ((frame + 1) % 30 !== 0) continue;
+        const expected = checkpoints.find((row) => row[0] === (frame + 1) / 30);
+        if (expected) {
+            const { x, z, heading, lean, cameraHeading } = reference.turn;
+            [reference.speed, x, z, heading, lean, cameraHeading].forEach(
+                (value, i) => expect(value).toBeCloseTo(expected[i + 1]!, 5),
+            );
+        }
+    }
+});
+
+it("keeps every block in view and clear of the reef through moving transitions", () => {
+    const whale = createWhale();
+    const s = createSwimmer();
+    const bounds = framing(whale);
+    const cameras = [0.5, 0.98, 16 / 9].map(
+        (aspect) => new PerspectiveCamera(55, aspect, 0.1, 100),
+    );
+    for (let i = 0; i < 300; i++) {
+        advanceSwimmer(s, controlsAt(i / 10), 0.1);
+        whale.body.rotation.y = s.turn.heading;
+        whale.pose(
+            s.stroke.waveSeconds,
+            ease(s.stroke.tailProgress),
+            ease(s.stroke.finProgress),
+            s.turn,
+        );
+        for (const camera of cameras) {
+            follow(camera, whale.body.position, s.turn.cameraHeading);
+            camera.updateMatrixWorld();
+            bounds.include(camera);
+        }
+    }
+    whale.dispose();
+    bounds.verify();
 });

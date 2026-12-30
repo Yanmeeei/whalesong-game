@@ -30,7 +30,7 @@ git status --short
 git diff --check
 ```
 
-The documentation tests check local links and feature IDs in this index. Inspect new files separately. After staging the intended files, run `sh scripts/check.sh` to check whitespace and common secret filenames. Review `git diff --cached` and verify asset provenance before committing.
+Use a full Git checkout. Documentation tests check local links, heading anchors, feature IDs and reviewed M2 playtest revisions. Inspect new files separately. After staging the intended files, run `sh scripts/check.sh` to check whitespace and common secret filenames. Review `git diff --cached` and verify asset provenance before committing.
 
 ## Run the scene
 
@@ -44,4 +44,4 @@ pnpm dev
 
 Open the local URL printed by Vite in a WebGL 2 browser. The whale starts at rest. Tap W for one four-second stroke or hold W for continuous propulsion. Release after the initial stroke to glide. Tap A/D to correct course or hold to turn, including from rest or during a glide. Hold S to brake without reversing. Use R or Reset to return to the start. Pause and Resume freeze and resume the scene. Reduced motion starts paused. This iteration requires a keyboard for swimming.
 
-Run `pnpm check` for formatting, lint, types, documentation, unit tests, production build and Chromium browser tests. Stop any existing Vite preview for this project before checking. The test starts its own preview on port 4173 and saves screenshots under test-results/. Use `pnpm test` for unit tests alone or `pnpm build` followed by `pnpm preview` for manual production checks. GitHub Actions runs the same checks on push and pull request.
+Run `pnpm check` for formatting, lint, types, documentation, unit tests, production build and Chromium browser tests. Stop any existing Vite preview for this project before checking. The test starts its own preview on port 4173 and saves screenshots under test-results/. Use `pnpm test` for unit tests alone or `pnpm build` followed by `pnpm preview` for manual production checks. See [visual comparisons](docs/development.md#visual-comparisons) for the eight M2 references and review warnings. GitHub Actions runs the same checks on push and pull request.

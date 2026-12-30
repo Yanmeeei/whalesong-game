@@ -67,3 +67,28 @@ Write planning, handoff and owner-facing milestone records in Chinese. Keep tech
 2. **Plan.** Confirm open product decisions with the owner. Define one testable outcome, exclusions and acceptance steps before implementation. Preserve the distinction between proposals and commitments.
 3. **Pause or finish.** Update the snapshot whenever progress, blockers or scope change, including mid-milestone. Record the tested revision or base plus pending paths, commands and results, review status, owner feedback and the first concrete next action. Distinguish local checks, hosted CI and deployment. Link durable evidence or give reproduction steps for ignored artifacts.
 4. **Verify.** Follow links from README, run `node --test scripts/docs.test.mjs` and check whitespace. Confirm a new reader can identify what runs, what remains uncertain and where to resume. Do not mark work accepted without owner feedback. Apply the [Git permissions](../AGENTS.md#git-and-version-control) for local checkpoints and remote operations.
+
+## Regression checks
+
+During independent review, identify repeatable checks that should protect future changes. Keep durable invariants in tests and record subjective observations in the milestone. At acceptance, capture the revision, owner feedback, what automated checks missed, remaining debt, and the next scope discussion.
+
+Run `pnpm check` with a full Git checkout. The documentation tests verify local paths, fragments on plain Markdown headings, feature IDs, and the five accepted M2 revisions against their review tables. CI fetches history for this check. Keep the historical tables and commits reachable. For a shallow clone, fetch history before running the checks.
+
+### Visual comparisons
+
+[Scene tests](../tests/scene.spec.ts) compare fixed frames with the [M2 references](../tests/visual/m02). Use the pinned Playwright Chromium and default device scale of 1. M2 was captured locally on macOS with Playwright 1.66.1, Chromium 161.0.8219.4, seed 42 and the game code from `16dfdd4`. The project owns the rendered scene and UI. These files are unedited local screenshots.
+
+| Reference | Viewport | Capture point |
+| --- | --- | --- |
+| [Neutral](../tests/visual/m02/neutral.png) | 960×540 | Before the first W tap |
+| [Downstroke](../tests/visual/m02/downstroke.png) | 960×540 | 1.1 seconds after the tap |
+| [Cruise](../tests/visual/m02/cruise.png) | 960×540 | Reset, then hold W for 12 seconds |
+| [Glide](../tests/visual/m02/glide.png) | 960×540 | 2 seconds after release |
+| [Brake](../tests/visual/m02/full_brake.png) | 960×540 | Resume, coast 0.3 seconds and brake for 0.9 seconds |
+| [Right turn](../tests/visual/m02/slow_right.png) | 720×405 | Hold D from rest for 3 seconds |
+| [Left turn](../tests/visual/m02/glide_left.png) | 720×405 | Reset, hold W for 8 seconds, release and hold A for 3.5 seconds |
+| [Portrait](../tests/visual/m02/portrait.png) | 390×780 | Pause and reset after resizing |
+
+Each comparison writes a current PNG and JSON counts under `test-results/`, also uploaded as the CI artifact `browser-results`. A pixel counts if any channel differs by more than 16 of 255. The diff marks those pixels pink. A changed size or more than 0.1% changed pixels emits a review warning and saves a reference copy next to the diff. Differences are advisory because fonts and graphics drivers vary. Missing or unreadable references and failed gameplay assertions fail the check.
+
+Inspect flagged frames alongside the reference, including the whale silhouette, lighting, terrain and controls. Do not promote a capture merely to silence a warning. For an intentional change, use the accepted build, inspect the paired images, copy the selected captures to a new milestone directory and update the comparison paths and provenance together. Preserve prior references in Git. Normal test runs only write to the results directory.

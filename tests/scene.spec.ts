@@ -1,3 +1,4 @@
+import { captureFrame } from "./visual";
 import { test, expect } from "@playwright/test";
 test("renders the reef, pauses, resumes and resizes", async ({
     page,
@@ -32,7 +33,8 @@ test("renders the reef, pauses, resumes and resizes", async ({
             ]),
         )
         .toEqual([390, 780]);
-    await canvas.screenshot({ path: info.outputPath("portrait.png") });
+    await page.getByRole("button", { name: "Reset" }).click();
+    await captureFrame(page, info, "portrait");
     expect(errors).toEqual([]);
 });
 
@@ -57,6 +59,7 @@ test("taps, holds, glides, brakes, pauses and resets without stuck input", async
     const frame = () =>
         page.screenshot({ clip: { x: 0, y: 100, width: 960, height: 370 } });
     const initial = await frame();
+    await captureFrame(page, info, "neutral");
     await page.keyboard.press("w");
     await tick(3);
     await page.screenshot({ path: info.outputPath("start.png") });
@@ -65,7 +68,7 @@ test("taps, holds, glides, brakes, pauses and resets without stuck input", async
     await page.screenshot({ path: info.outputPath("push.png") });
     await tick(6);
     expect(await distance()).toBeGreaterThan(0.4);
-    await page.screenshot({ path: info.outputPath("downstroke.png") });
+    await captureFrame(page, info, "downstroke");
     await tick(30);
     const tap = await distance();
     expect(tap).toBeGreaterThan(1);
@@ -81,14 +84,14 @@ test("taps, holds, glides, brakes, pauses and resets without stuck input", async
     expect((await frame()).equals(initial)).toBe(true);
     await page.keyboard.down("w");
     await tick(120);
-    await page.screenshot({ path: info.outputPath("cruise.png") });
+    await captureFrame(page, info, "cruise");
     await page.keyboard.up("w");
     const cruise = await distance();
     expect(cruise).toBeGreaterThan(tap * 3);
     await tick(8);
     await page.screenshot({ path: info.outputPath("release.png") });
     await tick(12);
-    await page.screenshot({ path: info.outputPath("glide.png") });
+    await captureFrame(page, info, "glide");
     expect(await distance()).toBeGreaterThan(cruise + 4);
     await page.getByRole("button", { name: "Pause" }).click();
     const paused = await distance();
@@ -101,7 +104,7 @@ test("taps, holds, glides, brakes, pauses and resets without stuck input", async
     await tick(5);
     await page.screenshot({ path: info.outputPath("brake.png") });
     await tick(4);
-    await page.screenshot({ path: info.outputPath("full-brake.png") });
+    await captureFrame(page, info, "full-brake");
     await tick(12);
     const stop = await distance();
     await tick(5);
@@ -147,7 +150,7 @@ test("steers from rest, banks on a glide and releases steering on pause and rese
     await page.screenshot({ path: info.outputPath("enter-right.png") });
     await tick(22);
     expect(await heading()).toBeLessThan(-0.15);
-    await page.screenshot({ path: info.outputPath("slow-right.png") });
+    await captureFrame(page, info, "slow-right");
     await page.keyboard.press("r");
     await tick(5);
     expect(await heading()).toBe(0);
@@ -160,7 +163,7 @@ test("steers from rest, banks on a glide and releases steering on pause and rese
     await page.screenshot({ path: info.outputPath("trim-left.png") });
     await tick(15);
     expect(await heading()).toBeGreaterThan(0.45);
-    await page.screenshot({ path: info.outputPath("glide-left.png") });
+    await captureFrame(page, info, "glide-left");
     await page.getByRole("button", { name: "Pause" }).click();
     const angle = await heading();
     await tick(10);

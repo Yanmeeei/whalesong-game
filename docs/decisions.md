@@ -41,3 +41,9 @@ The owner ruled out quest systems, combat, leveling and survival pressure across
 ## D010 · Recoverable milestone iterations (accepted)
 
 M1's first playtest recorded file IDs without a recoverable commit. Starting with M2, use one local milestone branch and preserve a runnable commit for every owner playtest. This adds small commits but enables comparisons and rollback. Agents may make local milestone commits autonomously. The owner controls integration, publishing and destructive operations. See [permissions](../AGENTS.md#git-and-version-control) and [workflow](development.md#workflow).
+
+## D011 · Accepted gameplay regression checks (accepted)
+
+The owner requested P1 regression protection after [M2](milestones/m02.md). Preserve sampled movement and framing constraints in executable tests. Compare fixed scene captures with versioned references and surface differences for human review. This keeps image noise from blocking CI while deterministic failures remain actionable. Store capture conditions and review instructions in the [development guide](development.md#visual-comparisons). Revisit thresholds if CI results show persistent noise.
+
+The [M2 P1 review](reviews/m2_p1.md) covers the initial checks and eight references.
