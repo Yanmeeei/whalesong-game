@@ -75,3 +75,30 @@ it("reproduces ten seconds of thrust and glide at 30, 60 and 120 FPS", () => {
     });
     expect(Math.max(...distances) - Math.min(...distances)).toBeLessThan(0.13);
 });
+
+it("accelerates from the first step and moves visibly during the downsweep", () => {
+    for (const hold of [false, true]) {
+        const s = createSwimmer();
+        for (let i = 1; i <= 480; i++) {
+            const before = s.speed;
+            stepSwimmer(s, { forward: hold, pressed: i === 1, brake: false });
+            expect(s.speed).toBeGreaterThan(before);
+            if (i === 60) expect(s.distance).toBeGreaterThan(0.06);
+            if (i === 130) expect(s.distance).toBeGreaterThan(0.4);
+        }
+        expect(s.speed).toBeCloseTo(1.4753312273899646, 10);
+    }
+});
+
+it("cancels early acceleration on S and can start again after stopping", () => {
+    const s = createSwimmer();
+    run(s, 0.6, true, false, true);
+    const speed = s.speed;
+    run(s, 0.1, false, true);
+    expect(s.speed).toBeLessThan(speed);
+    run(s, 2, false, true);
+    expect(s.speed).toBe(0);
+    const start = s.distance;
+    run(s, 1, false, false, true);
+    expect(s.distance - start).toBeGreaterThan(0.35);
+});

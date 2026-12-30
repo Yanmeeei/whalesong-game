@@ -60,7 +60,11 @@ test("taps, holds, glides, brakes, pauses and resets without stuck input", async
     await page.keyboard.press("w");
     await tick(3);
     await page.screenshot({ path: info.outputPath("start.png") });
-    await tick(8);
+    await tick(2);
+    expect(await distance()).toBeGreaterThan(0.06);
+    await page.screenshot({ path: info.outputPath("push.png") });
+    await tick(6);
+    expect(await distance()).toBeGreaterThan(0.4);
     await page.screenshot({ path: info.outputPath("downstroke.png") });
     await tick(30);
     const tap = await distance();

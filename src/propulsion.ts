@@ -1,7 +1,8 @@
-import { restingStroke, stepStroke, type Stroke } from "./stroke";
+import { ease, restingStroke, stepStroke, type Stroke } from "./stroke";
 import { beatSeconds } from "./swim";
 
 export const stepSeconds = 1 / 120;
+const effortRisePerSecond = 3;
 const beatSteps = Math.round(beatSeconds / stepSeconds);
 
 export interface SwimInput {
@@ -15,6 +16,7 @@ export interface Swimmer {
     remainingSeconds: number;
     distance: number;
     speed: number;
+    launching: boolean;
     phaseStep: number;
     effort: number;
     braking: number;
@@ -27,6 +29,7 @@ export function createSwimmer(): Swimmer {
         remainingSeconds: 0,
         distance: 0,
         speed: 0,
+        launching: false,
         phaseStep: 0,
         effort: 0,
         braking: 0,
@@ -34,6 +37,40 @@ export function createSwimmer(): Swimmer {
         queued: false,
     };
 }
+
+function nextSpeed(
+    speed: number,
+    phaseStep: number,
+    effort: number,
+    brake: number,
+): number {
+    const sweep = Math.cos((phaseStep / beatSteps) * 2 * Math.PI - 2.25);
+    const thrust = effort * (0.27 + 0.6 * sweep * sweep);
+    const resistance = 0.17 + 0.028 * speed ** 2;
+    return Math.max(0, speed + (thrust - resistance - brake) * stepSeconds);
+}
+
+// Redistribute part of the first beat's velocity gain over the downsweep.
+// Sample once at the physics rate so the last speed matches normal swimming
+// exactly, even when the cruise force or water resistance is retuned.
+function buildLaunchSpeeds(): number[] {
+    const speeds = [0];
+    let effort = 0;
+    let speed = 0;
+    for (let i = 1; i <= beatSteps; i++) {
+        effort = Math.min(1, effort + stepSeconds * effortRisePerSecond);
+        speed = nextSpeed(speed, i % beatSteps, effort, 0);
+        speeds.push(speed);
+    }
+    const downsweepSeconds = 1.08;
+    for (let i = 1; i < beatSteps; i++) {
+        const early =
+            speed * ease(Math.min(1, (i * stepSeconds) / downsweepSeconds));
+        speeds[i] = 0.65 * early + 0.35 * speeds[i]!;
+    }
+    return speeds;
+}
+const launchSpeeds = buildLaunchSpeeds();
 
 // A tap commits one beat. Buffer at most one more, never a train of strokes.
 export function stepSwimmer(state: Swimmer, input: SwimInput): void {
@@ -50,11 +87,14 @@ export function stepSwimmer(state: Swimmer, input: SwimInput): void {
         state.queued = false;
     }
 
+    if (!pushing) state.launching = false;
+    else if (state.speed === 0 && state.phaseStep === 0) state.launching = true;
+
     // Preserve the original force ramps independently of fin animation.
     const dt = stepSeconds;
     state.effort = Math.min(
         1,
-        Math.max(0, state.effort + dt * (pushing ? 3 : -1.6)),
+        Math.max(0, state.effort + dt * (pushing ? effortRisePerSecond : -1.6)),
     );
     state.braking = Math.min(
         1,
@@ -65,12 +105,18 @@ export function stepSwimmer(state: Swimmer, input: SwimInput): void {
 
     stepStroke(state.stroke, pushing, input.brake, state.phaseStep * dt, dt);
 
-    // Both sweeps produce thrust. The fluke root crosses neutral at phase 2.25.
-    const sweep = Math.cos((state.phaseStep / beatSteps) * 2 * Math.PI - 2.25);
-    const thrust = pushing ? state.effort * (0.27 + 0.6 * sweep * sweep) : 0;
-    const resistance = 0.17 + 0.028 * state.speed ** 2;
-    const brake = input.brake ? 2.1 * state.braking : 0;
-    state.speed = Math.max(0, state.speed + (thrust - resistance - brake) * dt);
+    if (state.launching) {
+        state.speed = launchSpeeds[state.phaseStep || beatSteps]!;
+        if (state.phaseStep === 0) state.launching = false;
+    } else {
+        const brake = input.brake ? 2.1 * state.braking : 0;
+        state.speed = nextSpeed(
+            state.speed,
+            state.phaseStep,
+            pushing ? state.effort : 0,
+            brake,
+        );
+    }
     state.distance += state.speed * dt;
 }
 
