@@ -50,7 +50,7 @@ it("builds speed, glides one to two body lengths and stops much sooner on S", ()
     const first = s.speed;
     run(s, 8, true);
     expect(s.speed).toBeGreaterThan(first * 1.7);
-    const braking = { ...s };
+    const braking = structuredClone(s);
     const cruise = s.distance;
     run(braking, 2, false, true);
     expect(braking.speed).toBe(0);

@@ -1,9 +1,10 @@
 import * as T from "three";
 import { advance } from "./motion";
 import { createWhale } from "./whale";
-import { createSwimmer, advanceSwimmer, stepSeconds } from "./propulsion";
+import { createSwimmer, advanceSwimmer } from "./propulsion";
 import { bindControls } from "./controls";
 import { createReef } from "./reef";
+import { ease } from "./stroke";
 import "./style.css";
 
 const canvas = document.querySelector("canvas")!;
@@ -45,9 +46,9 @@ const controls = bindControls(() => paused, reset);
 let last = performance.now();
 function draw() {
     whale.pose(
-        swimmer.phaseStep * stepSeconds,
-        swimmer.effort,
-        swimmer.braking,
+        swimmer.stroke.waveSeconds,
+        ease(swimmer.stroke.tailProgress),
+        ease(swimmer.stroke.finProgress),
     );
     canvas.dataset.distance = swimmer.distance.toFixed(4);
     reef.scroll(swimmer.distance, seconds);

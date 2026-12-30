@@ -1,3 +1,4 @@
+import { restingStroke, stepStroke, type Stroke } from "./stroke";
 import { beatSeconds } from "./swim";
 
 export const stepSeconds = 1 / 120;
@@ -10,6 +11,7 @@ export interface SwimInput {
 }
 
 export interface Swimmer {
+    stroke: Stroke;
     remainingSeconds: number;
     distance: number;
     speed: number;
@@ -21,6 +23,7 @@ export interface Swimmer {
 }
 export function createSwimmer(): Swimmer {
     return {
+        stroke: restingStroke(),
         remainingSeconds: 0,
         distance: 0,
         speed: 0,
@@ -47,7 +50,7 @@ export function stepSwimmer(state: Swimmer, input: SwimInput): void {
         state.queued = false;
     }
 
-    // Let the tail settle instead of freezing mid-stroke.
+    // Preserve the original force ramps independently of fin animation.
     const dt = stepSeconds;
     state.effort = Math.min(
         1,
@@ -59,6 +62,8 @@ export function stepSwimmer(state: Swimmer, input: SwimInput): void {
     );
     if (state.effort > 0) state.phaseStep = (state.phaseStep + 1) % beatSteps;
     else state.phaseStep = 0;
+
+    stepStroke(state.stroke, pushing, input.brake, state.phaseStep * dt, dt);
 
     // Both sweeps produce thrust. The fluke root crosses neutral at phase 2.25.
     const sweep = Math.cos((state.phaseStep / beatSteps) * 2 * Math.PI - 2.25);
