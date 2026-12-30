@@ -1,6 +1,6 @@
 # Whalesong · F001 潜入深海
 
-状态：[M1 第二轮](milestones/m01.md)已通过本地验收，[M2](milestones/m02.md) 直线游泳第三轮已通过独立复核，完整下潜仍为草案。关联 [D001 至 D003](decisions.md)。
+状态：[M1 第二轮](milestones/m01.md)已通过本地验收，[M2](milestones/m02.md) 直线游泳第三轮可试玩，完整下潜仍为草案。关联 [D001 至 D003](decisions.md)。
 
 > 我看不清海沟里有什么，但我能看见自己庞大的身体从容地游过去。
 
