@@ -38,6 +38,7 @@ export function stepStroke(
     braking: boolean,
     driveSeconds: number,
     dt: number,
+    paddling = false,
 ): void {
     stroke.finProgress = progress(
         stroke.finProgress,
@@ -59,6 +60,14 @@ export function stepStroke(
             progress(0, (stroke.catchUpSeconds - 1.1) / (beatSeconds - 1.1)),
         );
         stroke.waveSeconds = driveSeconds + stroke.phaseOffset * (1 - blend);
+    } else if (paddling) {
+        stroke.waveSeconds += dt * 0.8;
+        stroke.tailProgress += Math.min(
+            dt / 1.1,
+            Math.max(-dt / 1.75, 0.42 - stroke.tailProgress),
+        );
+        stroke.wasPushing = false;
+        return;
     } else {
         // Follow through briefly, then straighten without starting another beat.
         stroke.waveSeconds += dt * stroke.tailProgress ** 5;

@@ -31,7 +31,12 @@ const sections = [
 
 export function createWhale(): {
     body: T.Group;
-    pose: (seconds: number, effort?: number, braking?: number) => void;
+    pose: (
+        seconds: number,
+        effort?: number,
+        braking?: number,
+        lean?: number,
+    ) => void;
     dispose: () => void;
 } {
     const body = new T.Group();
@@ -112,11 +117,20 @@ export function createWhale(): {
         return slice;
     });
     body.position.set(0, 1.4, -8);
-    function pose(seconds: number, effort = 1, braking = 0) {
-        for (const fin of flippers) fin.rotation.x = braking * 0.58;
+    function pose(seconds: number, effort = 1, braking = 0, lean = 0) {
+        body.rotation.order = "YXZ";
+        body.rotation.z = lean * T.MathUtils.degToRad(25);
+        for (const fin of flippers) {
+            fin.rotation.x =
+                braking * 0.58 -
+                Math.sign(fin.position.x) * lean * 0.23 * (1 - braking);
+        }
         const height = (z: number) => spineHeight(z, seconds) * effort;
         for (const slice of slices) {
             const z = slice.position.z;
+            // Tangents lead at the nose and trail behind the midsection.
+            slice.position.x = -0.022 * lean * z * z;
+            slice.rotation.y = -Math.atan(0.044 * lean * z);
             slice.position.y = height(z);
             slice.rotation.x = -Math.atan2(
                 height(z + 0.25) - height(z - 0.25),

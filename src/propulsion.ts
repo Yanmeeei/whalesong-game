@@ -1,3 +1,4 @@
+import { straight, steer, type Steering, type Turn } from "./turn";
 import { ease, restingStroke, stepStroke, type Stroke } from "./stroke";
 import { beatSeconds } from "./swim";
 
@@ -5,13 +6,14 @@ export const stepSeconds = 1 / 120;
 const effortRisePerSecond = 3;
 const beatSteps = Math.round(beatSeconds / stepSeconds);
 
-export interface SwimInput {
+export interface SwimInput extends Steering {
     forward: boolean;
     brake: boolean;
     pressed: boolean;
 }
 
 export interface Swimmer {
+    turn: Turn;
     stroke: Stroke;
     remainingSeconds: number;
     distance: number;
@@ -25,6 +27,7 @@ export interface Swimmer {
 }
 export function createSwimmer(): Swimmer {
     return {
+        turn: straight(),
         stroke: restingStroke(),
         remainingSeconds: 0,
         distance: 0,
@@ -103,8 +106,6 @@ export function stepSwimmer(state: Swimmer, input: SwimInput): void {
     if (state.effort > 0) state.phaseStep = (state.phaseStep + 1) % beatSteps;
     else state.phaseStep = 0;
 
-    stepStroke(state.stroke, pushing, input.brake, state.phaseStep * dt, dt);
-
     if (state.launching) {
         state.speed = launchSpeeds[state.phaseStep || beatSteps]!;
         if (state.phaseStep === 0) state.launching = false;
@@ -117,6 +118,23 @@ export function stepSwimmer(state: Swimmer, input: SwimInput): void {
             brake,
         );
     }
+    const speed = steer(
+        state.turn,
+        input,
+        state.speed,
+        !pushing && !input.brake,
+        dt,
+    );
+    const paddling = speed > state.speed;
+    state.speed = speed;
+    stepStroke(
+        state.stroke,
+        pushing,
+        input.brake,
+        state.phaseStep * dt,
+        dt,
+        paddling,
+    );
     state.distance += state.speed * dt;
 }
 
@@ -130,6 +148,7 @@ export function advanceSwimmer(
     while (state.remainingSeconds + 1e-10 >= stepSeconds) {
         stepSwimmer(state, input);
         input.pressed = false;
+        if (input.turnPress) input.turnPress = 0;
         state.remainingSeconds -= stepSeconds;
     }
 }

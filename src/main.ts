@@ -1,3 +1,4 @@
+import { follow } from "./follow";
 import * as T from "three";
 import { advance } from "./motion";
 import { createWhale } from "./whale";
@@ -45,24 +46,19 @@ let seconds = 0;
 const controls = bindControls(() => paused, reset);
 let last = performance.now();
 function draw() {
+    const turn = swimmer.turn;
+    whale.body.rotation.y = turn.heading;
     whale.pose(
         swimmer.stroke.waveSeconds,
         ease(swimmer.stroke.tailProgress),
         ease(swimmer.stroke.finProgress),
+        turn.lean,
     );
     canvas.dataset.distance = swimmer.distance.toFixed(4);
-    reef.scroll(swimmer.distance, seconds);
-    const depth = whale.body.position.z;
-    const distance = Math.max(1, 0.98 / camera.aspect);
-    // Compensate for the portrait pullback so fog does not hide the whale.
-    fog.density = 0.038 / distance;
-    camera.position.set(
-        -7.2 * distance,
-        whale.body.position.y + 7.3 * distance,
-        depth + 2 + 10.6 * distance,
-    );
-    camera.lookAt(0, whale.body.position.y, depth + 2);
+    canvas.dataset.heading = turn.heading.toFixed(5);
+    reef.scroll(turn.x, turn.z, seconds);
 
+    fog.density = follow(camera, whale.body.position, turn.cameraHeading);
     renderer.render(scene, camera);
 }
 function resize() {

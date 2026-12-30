@@ -3,34 +3,40 @@ import * as T from "three";
 export function createReef(): {
     scene: T.Group;
     cliffs: T.InstancedMesh;
-    scroll: (distance: number, seconds: number) => void;
+    scroll: (x: number, z: number, seconds: number) => void;
     dispose: () => void;
 } {
     const scene = new T.Group();
     const random = () => T.MathUtils.seededRandom();
     T.MathUtils.seededRandom(42);
     const matrix = new T.Matrix4();
-    const rows = 40;
-    const tileLength = rows * 1.5;
+    const rows = 32;
+    const tileLength = rows * 2;
+    const pillars = [
+        [-11, -18, 5],
+        [13, -11, 4],
+        [4, -30, 3],
+        [-23, 7, 6],
+        [3, 9, 4],
+        [22, 19, 6],
+        [-10, 25, 3],
+        [28, -24, 3],
+    ] as const;
     const cliffs = new T.InstancedMesh(
         new T.BoxGeometry(),
         new T.MeshStandardMaterial(),
-        rows * 24,
+        rows * rows,
     );
     for (let i = 0; i < cliffs.count; i++) {
-        const x = (i % 24) - 12;
-        const depth = Math.floor(i / 24);
-        const height = Math.floor(
-            -8 +
-                Math.abs(x + 2 * Math.sin(depth * 0.4)) * 0.94 +
-                Math.sin(depth) * 1.6 +
-                random() * 2,
-        );
-        // Reserve clearance for the flippers when braking anywhere on the loop.
-        const top = Math.abs(x) <= 3 ? Math.min(-2, height) : height;
-        matrix
-            .makeScale(1.5, 20 + top, 1.5)
-            .setPosition(x * 1.5, top / 2 - 10, -depth * 1.5);
+        const x = (i % rows) * 2 - rows + 1;
+        const z = Math.floor(i / rows) * 2 - rows + 1;
+        let height = -12 + Math.sin(x * 0.26) + Math.sin(z * 0.32);
+        for (const [px, pz, radius] of pillars) {
+            const r = Math.hypot(x - px, z - pz) / radius;
+            height = Math.max(height, -3 - 4 * r * r);
+        }
+        const top = Math.min(-3, Math.floor(height + random() * 2));
+        matrix.makeScale(2, 20 + top, 2).setPosition(x, top / 2 - 10, z);
         cliffs.setMatrixAt(i, matrix);
         cliffs.setColorAt(
             i,
@@ -42,8 +48,9 @@ export function createReef(): {
     dust.setAttribute(
         "position",
         new T.Float32BufferAttribute(
-            Array.from({ length: 6750 }, (_, i) =>
-                i % 3 === 2 ? -random() * tileLength : random() * 40 - 20,
+            Array.from(
+                { length: 9600 },
+                (_, i) => (random() - 0.5) * (i % 3 === 1 ? 40 : tileLength),
             ),
             3,
         ),
@@ -54,24 +61,34 @@ export function createReef(): {
             color: 0xb8fffa,
             size: 0.035,
             transparent: true,
-            opacity: 0.55,
+            opacity: 0.42,
+            blending: T.AdditiveBlending,
+            depthWrite: false,
         }),
     );
-    // Scroll the reef around a fixed whale. Recycle only beyond the visible range.
-    const tiles = [-1, 0, 1, 2].map((offset) => {
+    // Keep the nearest copy and its eight neighbours around the whale.
+    const tiles = Array.from({ length: 9 }, (_, i) => {
         const tile = new T.Group();
-        const rocks = offset === 0 ? cliffs : cliffs.clone();
-        const specks = offset === 0 ? particles : particles.clone();
+        const rocks = i === 4 ? cliffs : cliffs.clone();
+        const specks = i === 4 ? particles : particles.clone();
         tile.add(rocks, specks);
         scene.add(tile);
-        return { tile, offset, rocks, specks };
+        return {
+            tile,
+            dx: (i % 3) - 1,
+            dz: Math.floor(i / 3) - 1,
+            rocks,
+            specks,
+        };
     });
+    const wrap = (v: number) => Math.round(v / tileLength) * tileLength - v;
     return {
         scene,
         cliffs,
-        scroll(distance, seconds) {
-            for (const { tile, offset, specks } of tiles) {
-                tile.position.z = (distance % tileLength) - offset * tileLength;
+        scroll(x, z, seconds) {
+            for (const { tile, dx, dz, specks } of tiles) {
+                tile.position.x = wrap(x) + dx * tileLength;
+                tile.position.z = wrap(z) + dz * tileLength;
                 specks.position.x = Math.sin(seconds * 0.35) * 0.6;
             }
         },

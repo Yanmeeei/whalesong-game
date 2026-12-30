@@ -91,3 +91,17 @@ kbd:not(:first-child) {
         transform: none;
     }
 }
+
+@media (max-width: 430px) {
+    footer {
+        gap: 4px;
+        font-size: 12px;
+        padding: 7px 9px;
+    }
+    kbd:not(:first-child) {
+        margin-left: 3px;
+    }
+    kbd {
+        padding: 2px 4px;
+    }
+}

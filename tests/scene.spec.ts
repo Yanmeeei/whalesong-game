@@ -125,3 +125,47 @@ test("taps, holds, glides, brakes, pauses and resets without stuck input", async
     expect((await frame()).equals(initial)).toBe(true);
     expect(errors).toEqual([]);
 });
+
+test("steers from rest, banks on a glide and releases steering on pause and reset", async ({
+    page,
+}, info) => {
+    test.setTimeout(90000);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const start = new Date("2026-01-01T00:00:00Z");
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(start.getTime() + 1000));
+    await page.setViewportSize({ width: 720, height: 405 });
+    await page.goto("/");
+    const canvas = page.locator("canvas");
+    const heading = async () =>
+        Number(await canvas.getAttribute("data-heading"));
+    const tick = async (n: number) => {
+        for (let i = 0; i < n; i++) await page.clock.fastForward(100);
+    };
+    await page.keyboard.down("d");
+    await tick(30);
+    expect(await heading()).toBeLessThan(-0.15);
+    await page.screenshot({ path: info.outputPath("slow-right.png") });
+    await page.keyboard.press("r");
+    await tick(5);
+    expect(await heading()).toBe(0);
+    await page.keyboard.up("d");
+    await page.keyboard.down("w");
+    await tick(80);
+    await page.keyboard.up("w");
+    await page.keyboard.down("a");
+    await tick(35);
+    expect(await heading()).toBeGreaterThan(0.45);
+    await page.screenshot({ path: info.outputPath("glide-left.png") });
+    await page.getByRole("button", { name: "Pause" }).click();
+    const angle = await heading();
+    await tick(10);
+    expect(await heading()).toBe(angle);
+    await page.getByRole("button", { name: "Resume" }).click();
+    await tick(10);
+    const finalAngle = await heading();
+    expect(finalAngle).toBeGreaterThan(angle);
+    await tick(10);
+    expect(await heading()).toBe(finalAngle);
+    await page.keyboard.up("a");
+});
