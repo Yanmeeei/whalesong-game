@@ -1,5 +1,5 @@
 import * as T from "three";
-import { spineHeight, swimDepth } from "./swim";
+import { spineHeight } from "./swim";
 
 // Half-width and half-height of each transverse slice, nose to tail.
 const sections = [
@@ -31,7 +31,7 @@ const sections = [
 
 export function createWhale(): {
     body: T.Group;
-    pose: (seconds: number) => void;
+    pose: (seconds: number, effort?: number, braking?: number) => void;
     dispose: () => void;
 } {
     const body = new T.Group();
@@ -61,6 +61,7 @@ export function createWhale(): {
         mesh.position.set(x, y, z);
         parent.add(mesh);
     }
+    const flippers: T.Group[] = [];
     const slices = sections.map(([w, h], i) => {
         const slice = new T.Group();
         body.add(slice);
@@ -75,12 +76,16 @@ export function createWhale(): {
         for (const side of [-1, 1]) {
             if (i === 4) block(slice, eye, side * w, -0.2, 0, 0.08, 0.14, 0.18);
             if (i === 7) {
+                const fin = new T.Group();
+                fin.position.set(side * 1.52, -0.48, 0);
+                slice.add(fin);
+                flippers.push(fin);
                 for (let j = 0; j < 7; j++) {
                     block(
-                        slice,
+                        fin,
                         j < 5 ? skin : belly,
-                        side * (1.52 + j * 0.35),
-                        -0.48 - j * 0.13,
+                        side * j * 0.35,
+                        -j * 0.13,
                         j * 0.35,
                         0.48,
                         0.3 - j * 0.015,
@@ -106,13 +111,15 @@ export function createWhale(): {
         }
         return slice;
     });
-    function pose(seconds: number) {
-        body.position.set(0, 1.4, swimDepth(seconds));
+    body.position.set(0, 1.4, -8);
+    function pose(seconds: number, effort = 1, braking = 0) {
+        for (const fin of flippers) fin.rotation.x = braking * 0.58;
+        const height = (z: number) => spineHeight(z, seconds) * effort;
         for (const slice of slices) {
             const z = slice.position.z;
-            slice.position.y = spineHeight(z, seconds);
+            slice.position.y = height(z);
             slice.rotation.x = -Math.atan2(
-                spineHeight(z + 0.25, seconds) - spineHeight(z - 0.25, seconds),
+                height(z + 0.25) - height(z - 0.25),
                 0.5,
             );
         }

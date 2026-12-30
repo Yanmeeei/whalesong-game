@@ -36,30 +36,77 @@ test("renders the reef, pauses, resumes and resizes", async ({
     expect(errors).toEqual([]);
 });
 
-test("finishes a pass and replays from the reef", async ({ page }, info) => {
+test("taps, holds, glides, brakes, pauses and resets without stuck input", async ({
+    page,
+}, info) => {
     test.setTimeout(90000);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    const start = new Date("2026-01-01T00:00:00Z");
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(start.getTime() + 1000));
+    await page.setViewportSize({ width: 960, height: 540 });
     await page.goto("/");
     const canvas = page.locator("canvas");
-    const pause = page.getByRole("button", { name: "Pause" });
-    await expect(pause).toBeVisible();
-    await page.waitForTimeout(1900);
-    await canvas.screenshot({ path: info.outputPath("stroke.png") });
-    const replay = page.getByRole("button", { name: "Replay" });
-    await expect(replay).toBeVisible({ timeout: 70000 });
-    const water = () =>
-        page.screenshot({ clip: { x: 0, y: 110, width: 1280, height: 610 } });
-    const finish = await water();
-    await canvas.screenshot({
-        path: info.outputPath("finish.png"),
-    });
-    expect((await water()).equals(finish)).toBe(true);
-    await replay.click();
-    await pause.click();
-    await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
-    const restart = await water();
-    await canvas.screenshot({
-        path: info.outputPath("restart.png"),
-    });
-    expect(restart.equals(finish)).toBe(false);
+    const distance = async () =>
+        Number(await canvas.getAttribute("data-distance"));
+    const tick = async (n: number) => {
+        for (let i = 0; i < n; i++) await page.clock.fastForward(100);
+    };
+    const frame = () =>
+        page.screenshot({ clip: { x: 0, y: 100, width: 960, height: 370 } });
+    const initial = await frame();
+    await page.keyboard.press("w");
+    await tick(41);
+    const tap = await distance();
+    expect(tap).toBeGreaterThan(1);
+    await tick(10);
+    expect(await distance()).toBeGreaterThan(tap);
+    await page.keyboard.down("s");
+    await tick(13);
+    const stopped = await distance();
+    await tick(4);
+    expect(await distance()).toBe(stopped);
+    await page.keyboard.up("s");
+    await page.keyboard.press("r");
+    expect((await frame()).equals(initial)).toBe(true);
+    await page.keyboard.down("w");
+    await tick(120);
+    await page.screenshot({ path: info.outputPath("cruise.png") });
+    await page.keyboard.up("w");
+    const cruise = await distance();
+    expect(cruise).toBeGreaterThan(tap * 3);
+    await tick(20);
+    expect(await distance()).toBeGreaterThan(cruise + 4);
+    await page.getByRole("button", { name: "Pause" }).click();
+    const paused = await distance();
+    await tick(5);
+    expect(await distance()).toBe(paused);
+    await page.getByRole("button", { name: "Resume" }).click();
+    await tick(3);
+    expect(await distance()).toBeGreaterThan(paused);
+    await page.keyboard.down("s");
+    await tick(5);
+    await page.screenshot({ path: info.outputPath("brake.png") });
+    await tick(16);
+    const stop = await distance();
+    await tick(5);
+    expect(await distance()).toBe(stop);
+    await page.keyboard.up("s");
+    await page.keyboard.down("w");
+    await tick(60);
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await tick(5);
+    const drift = await distance();
+    await tick(5);
+    const after = await distance();
+    await tick(5);
+    expect(after).toBeGreaterThan(drift);
+    expect((await distance()) - after).toBeLessThan(after - drift);
+    await page.keyboard.up("w");
+    await page.getByRole("button", { name: "Reset" }).click();
+    expect(await distance()).toBe(0);
+    expect((await frame()).equals(initial)).toBe(true);
+    expect(errors).toEqual([]);
 });

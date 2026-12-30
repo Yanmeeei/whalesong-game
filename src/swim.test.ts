@@ -1,19 +1,6 @@
 import { expect, it } from "vitest";
-import { advance } from "./motion";
-import { beatSeconds, durationSeconds, spineHeight, swimDepth } from "./swim";
+import { spineHeight } from "./swim";
 import { createWhale } from "./whale";
-
-it("travels fifteen units in three beats at common refresh rates", () => {
-    expect(durationSeconds).toBe(3 * beatSeconds);
-    for (const fps of [30, 60, 120]) {
-        let time = 0;
-        for (let i = 0; i < durationSeconds * fps; i++)
-            time = advance(time, 1 / fps, false);
-        expect(swimDepth(time)).toBeCloseTo(swimDepth(0) - 15);
-        expect(spineHeight(5.5, time)).toBeCloseTo(spineHeight(5.5, 0));
-    }
-    expect(swimDepth(20)).toBe(swimDepth(durationSeconds));
-});
 
 it("keeps head motion small as the stroke travels aft, and resets the pose", () => {
     const whale = createWhale();
@@ -30,7 +17,7 @@ it("keeps head motion small as the stroke travels aft, and resets the pose", () 
     expect(tail.position.y).toBeGreaterThan(1);
     whale.pose(0);
     expect(tail.position).toEqual(start);
-    expect(whale.body.position.z).toBe(swimDepth(0));
+    expect(whale.body.position.z).toBe(-8);
     whale.dispose();
 });
 
