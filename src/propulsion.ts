@@ -124,6 +124,7 @@ export function stepSwimmer(state: Swimmer, input: SwimInput): void {
         state.speed,
         !pushing && !input.brake,
         dt,
+        input.brake,
     );
     const paddling = speed > state.speed;
     state.speed = speed;
@@ -148,6 +149,7 @@ export function advanceSwimmer(
     while (state.remainingSeconds + 1e-10 >= stepSeconds) {
         stepSwimmer(state, input);
         input.pressed = false;
+        if (input.pitchPress) input.pitchPress = 0;
         if (input.turnPress) input.turnPress = 0;
         state.remainingSeconds -= stepSeconds;
     }

@@ -1,9 +1,11 @@
 import * as T from "three";
 
+import { minHeight } from "./dive";
+
 export function createReef(): {
     scene: T.Group;
     cliffs: T.InstancedMesh;
-    scroll: (x: number, z: number, seconds: number) => void;
+    scroll: (x: number, z: number, seconds: number, height?: number) => void;
     dispose: () => void;
 } {
     const scene = new T.Group();
@@ -49,8 +51,8 @@ export function createReef(): {
         "position",
         new T.Float32BufferAttribute(
             Array.from(
-                { length: 9600 },
-                (_, i) => (random() - 0.5) * (i % 3 === 1 ? 40 : tileLength),
+                { length: 15360 },
+                (_, i) => (random() - 0.5) * (i % 3 === 1 ? 64 : tileLength),
             ),
             3,
         ),
@@ -85,8 +87,10 @@ export function createReef(): {
     return {
         scene,
         cliffs,
-        scroll(x, z, seconds) {
-            for (const { tile, dx, dz, specks } of tiles) {
+        scroll(x, z, seconds, height = 0) {
+            for (const { tile, dx, dz, specks, rocks } of tiles) {
+                tile.position.y = -height;
+                rocks.position.y = minHeight;
                 tile.position.x = wrap(x) + dx * tileLength;
                 tile.position.z = wrap(z) + dz * tileLength;
                 specks.position.x = Math.sin(seconds * 0.35) * 0.6;

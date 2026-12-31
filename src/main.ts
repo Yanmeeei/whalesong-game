@@ -47,18 +47,29 @@ const controls = bindControls(() => paused, reset);
 let last = performance.now();
 function draw() {
     const turn = swimmer.turn;
+    const dive = turn.dive;
+    whale.body.rotation.x = dive.pitch;
     whale.body.rotation.y = turn.heading;
     whale.pose(
         swimmer.stroke.waveSeconds,
         ease(swimmer.stroke.tailProgress),
         ease(swimmer.stroke.finProgress),
         turn,
+        dive.pitch - dive.trailingPitch,
     );
     canvas.dataset.distance = swimmer.distance.toFixed(4);
     canvas.dataset.heading = turn.heading.toFixed(5);
-    reef.scroll(turn.x, turn.z, seconds);
+    canvas.dataset.height = dive.height.toFixed(5);
+    canvas.dataset.pitch = dive.pitch.toFixed(5);
+    reef.scroll(turn.x, turn.z, seconds, dive.height);
 
-    fog.density = follow(camera, whale.body.position, turn.cameraHeading);
+    fog.density = follow(
+        camera,
+        whale.body.position,
+        turn.cameraHeading,
+        dive.cameraPitch,
+        dive.pitch,
+    );
     renderer.render(scene, camera);
 }
 function resize() {
@@ -87,6 +98,11 @@ function reset() {
     swimmer = createSwimmer();
     last = performance.now();
     draw();
+}
+for (const control of [button, resetButton]) {
+    control.addEventListener("click", (event) => {
+        if (event.detail > 0) control.blur();
+    });
 }
 resetButton.onclick = reset;
 resetButton.textContent = labels.reset;

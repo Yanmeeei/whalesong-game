@@ -1,3 +1,4 @@
+import { minHeight } from "./dive";
 import { it, expect } from "vitest";
 import { PerspectiveCamera, Mesh, Vector3 } from "three";
 import { ease } from "./stroke";
@@ -26,7 +27,7 @@ function framing(whale: ReturnType<typeof createWhale>) {
         bottom = Infinity;
     let depth = 0;
     return {
-        include(camera: PerspectiveCamera) {
+        include(camera: PerspectiveCamera, clearance = 0) {
             whale.body.updateMatrixWorld();
             whale.body.traverse((obj) => {
                 if (!(obj instanceof Mesh)) return;
@@ -38,7 +39,7 @@ function framing(whale: ReturnType<typeof createWhale>) {
                             ((j >> 2) & 1) - 0.5,
                         )
                         .applyMatrix4(obj.matrixWorld);
-                    bottom = Math.min(bottom, point.y);
+                    bottom = Math.min(bottom, point.y + clearance);
                     point.project(camera);
                     depth = Math.max(depth, Math.abs(point.z));
                     lowerEdge = Math.max(lowerEdge, -point.y);
@@ -262,6 +263,48 @@ it("keeps every block in view and clear of the reef through moving transitions",
             follow(camera, whale.body.position, s.turn.cameraHeading);
             camera.updateMatrixWorld();
             bounds.include(camera);
+        }
+    }
+    whale.dispose();
+    bounds.verify();
+});
+
+it("frames dives and banked ascents without roll or reef contact", () => {
+    const whale = createWhale(),
+        s = createSwimmer(),
+        bounds = framing(whale);
+    const cameras = [0.5, 0.98, 16 / 9].map(
+        (a) => new PerspectiveCamera(55, a, 0.1, 100),
+    );
+    for (let i = 0; i < 520; i++) {
+        run(s, 0.1, {
+            forward: true,
+            down: i < 160 || i >= 350,
+            up: i >= 160 && i < 350,
+            left: i % 120 < 60,
+            right: i % 120 >= 60,
+        });
+        const { dive, heading, cameraHeading } = s.turn;
+        whale.body.rotation.x = dive.pitch;
+        whale.body.rotation.y = heading;
+        whale.pose(
+            s.stroke.waveSeconds,
+            ease(s.stroke.tailProgress),
+            0,
+            s.turn,
+            dive.pitch - dive.trailingPitch,
+        );
+        for (const camera of cameras) {
+            follow(
+                camera,
+                whale.body.position,
+                cameraHeading,
+                dive.cameraPitch,
+                dive.pitch,
+            );
+            camera.updateMatrixWorld();
+            expect(camera.matrixWorld.elements[1]).toBeCloseTo(0);
+            bounds.include(camera, dive.height - minHeight);
         }
     }
     whale.dispose();

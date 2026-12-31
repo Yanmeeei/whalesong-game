@@ -178,3 +178,81 @@ test("steers from rest, banks on a glide and releases steering on pause and rese
     expect(await heading()).toBe(finalAngle);
     await page.keyboard.up("a");
 });
+
+test("dives into a gliding turn, rises, clears depth input and resets", async ({
+    page,
+}, info) => {
+    test.setTimeout(240_000);
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const start = new Date("2026-01-01T00:00:00Z");
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(start.getTime() + 1000));
+    await page.setViewportSize({ width: 720, height: 405 });
+    await page.goto("/");
+    const canvas = page.locator("canvas");
+    const value = async (key: string) =>
+        Number(await canvas.getAttribute("data-" + key));
+    const tick = async (n: number) => {
+        for (let i = 0; i < n; i++) await page.clock.fastForward(100);
+    };
+    const initial = await page.screenshot();
+    await page.keyboard.down("w");
+    await tick(55);
+    await page.keyboard.down("Shift");
+    await tick(30);
+    expect(await value("pitch")).toBeLessThan(-0.7);
+    await page.screenshot({ path: info.outputPath("dive.png") });
+    await page.keyboard.up("w");
+    await page.keyboard.down("a");
+    const depth = await value("height");
+    await tick(19);
+    expect(await value("height")).toBeLessThan(depth - 1);
+    expect(await value("heading")).toBeGreaterThan(0);
+    await page.screenshot({ path: info.outputPath("bank.png") });
+    await page.keyboard.up("a");
+    await page.keyboard.up("Shift");
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Resume" }).click();
+    // Match the initial pointer position for the full-frame reset comparison.
+    await page.mouse.move(0, 0);
+    await page.keyboard.down("Space");
+    await tick(55);
+    expect(await value("pitch")).toBeGreaterThan(0.55);
+    const low = await value("height");
+    await tick(10);
+    expect(await value("height")).toBeGreaterThan(low);
+    await page.screenshot({ path: info.outputPath("rise.png") });
+    await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+    await tick(32);
+    expect(await value("pitch")).toBe(0);
+    await page.keyboard.up("Space");
+    await page.keyboard.down("Shift");
+    await tick(10);
+    await page.keyboard.press("r");
+    await page.keyboard.up("Shift");
+    expect(await value("height")).toBe(0);
+    expect(await value("pitch")).toBe(0);
+    expect(await value("distance")).toBe(0);
+    expect((await page.screenshot()).equals(initial)).toBe(true);
+    expect(errors).toEqual([]);
+});
+
+test("keeps the title compact during a small-window ascent", async ({
+    page,
+}, info) => {
+    await page.setViewportSize({ width: 480, height: 490 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    const start = new Date("2026-01-01T00:00:00Z");
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(start.getTime() + 1000));
+    await page.goto("/");
+    await page.keyboard.down("w");
+    await page.keyboard.down("a");
+    await page.keyboard.down("Space");
+    for (let i = 0; i < 30; i++) await page.clock.fastForward(100);
+    const header = await page.locator("header").boundingBox();
+    expect(header!.x + header!.width).toBeLessThan(100);
+    await page.screenshot({ path: info.outputPath("compact.png") });
+});

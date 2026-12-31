@@ -1,3 +1,5 @@
+import { level, pitchWhale, type DepthInput } from "./dive";
+
 export interface TurnPose {
     lean: number;
     shoulder: number;
@@ -6,6 +8,7 @@ export interface TurnPose {
 }
 
 export interface Turn extends TurnPose {
+    dive: ReturnType<typeof level>;
     x: number;
     z: number;
     heading: number;
@@ -16,6 +19,7 @@ export interface Turn extends TurnPose {
 
 export function straight(): Turn {
     return {
+        dive: level(),
         x: 0,
         z: 0,
         heading: 0,
@@ -29,7 +33,7 @@ export function straight(): Turn {
     };
 }
 
-export interface Steering {
+export interface Steering extends DepthInput {
     left?: boolean;
     right?: boolean;
     turnPress?: number;
@@ -42,6 +46,7 @@ export function steer(
     speed: number,
     passive: boolean,
     dt: number,
+    braking = false,
 ): number {
     if (input.turnPress) {
         turn.tap = input.turnPress;
@@ -56,15 +61,18 @@ export function steer(
     turn.lean += Math.max(-change, Math.min(change, target - turn.lean));
 
     // Gentle strokes sustain a tight arc near rest. Never override braking.
-    if (direction && passive && speed < 0.55)
+    const pitching = pitchWhale(turn.dive, input, braking, dt);
+    if ((direction || pitching) && passive && speed < 0.55)
         speed = Math.min(0.55, speed + dt * 0.48);
     const rate =
         Math.min(1, speed / 0.55) * (0.16 + 0.09 * Math.min(1, speed / 3));
     turn.heading += turn.lean * rate * dt;
     turn.cameraHeading +=
         (turn.heading - turn.cameraHeading) * (1 - Math.exp(-dt / 0.55));
-    turn.x -= Math.sin(turn.heading) * speed * dt;
-    turn.z -= Math.cos(turn.heading) * speed * dt;
+    turn.dive.height += Math.sin(turn.dive.pitch) * speed * dt;
+    const horizontal = speed * Math.cos(turn.dive.pitch);
+    turn.x -= Math.sin(turn.heading) * horizontal * dt;
+    turn.z -= Math.cos(turn.heading) * horizontal * dt;
     // Visual response only. Sample the bend at the fixed simulation rate so
     // the tail can finish a turn even after the bank has leveled out.
     turn.shoulder += (turn.lean - turn.shoulder) * (1 - Math.exp(-dt / 0.17));

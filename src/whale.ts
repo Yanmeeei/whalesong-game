@@ -37,6 +37,7 @@ export function createWhale(): {
         effort?: number,
         braking?: number,
         turn?: TurnPose,
+        flex?: number,
     ) => void;
     dispose: () => void;
 } {
@@ -124,6 +125,7 @@ export function createWhale(): {
         effort = 1,
         braking = 0,
         turn: TurnPose = neutral,
+        flex = 0,
     ) {
         const { lean, shoulder, tail, phase } = turn;
         body.rotation.order = "YXZ";
@@ -135,7 +137,8 @@ export function createWhale(): {
             const side = Math.sign(fin.position.x);
             const adjustment = Math.sin(phase + side * shoulder * 0.85);
             fin.rotation.x =
-                braking * 0.58 -
+                braking * 0.58 +
+                flex * (1 - braking) -
                 trim * (0.22 + 0.11 * adjustment + side * shoulder * 0.08);
             fin.rotation.y =
                 side * trim * (0.21 + 0.1 * Math.cos(phase + side * shoulder));
@@ -150,6 +153,7 @@ export function createWhale(): {
             Math.abs(tail) * (0.21 + relaxed * 0.14 * Math.sin(phase - 1.6));
         const height = (z: number) =>
             spineHeight(z, seconds) * effort +
+            (flex * z * z) / 12 +
             arch * (Math.max(0, z) / 5.5) ** 2;
         for (const slice of slices) {
             const z = slice.position.z;

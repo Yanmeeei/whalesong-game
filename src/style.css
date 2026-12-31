@@ -105,3 +105,27 @@ kbd:not(:first-child) {
         padding: 2px 4px;
     }
 }
+@media (max-width: 620px) {
+    footer {
+        display: grid;
+        grid-template-columns: repeat(3, auto auto);
+        border-radius: 14px;
+    }
+    kbd {
+        text-align: center;
+    }
+    kbd:nth-child(7) {
+        margin-left: 0;
+    }
+}
+
+/* Leave the upper left clear for the nose during a banked ascent. */
+@media (max-width: 680px) and (max-height: 580px) {
+    header {
+        font-size: 0;
+    }
+    header svg {
+        display: block;
+        width: 32px;
+    }
+}
