@@ -1,7 +1,3 @@
 # Whalesong · 当前交接
 
-[M2 游泳与惯性](milestones/m02.md)已通过本地验收，验收版本 `16dfdd4`，已从 `milestone/m02-swimming` 合入 `main` 并推送至 GitHub。按 [README](../README.md#run-the-scene) 启动。五轮反馈、复现步骤和复盘见 M2。
-
-验收与复盘提交 `6a52730`。P1 提交 `47152cd`，运动、取景、画面及文档检查均已通过[独立复核](reviews/m2_p1.md)。游戏代码保持不变。下一步讨论[候选路线](roadmap.md)中的 M3，未排期想法见[长期待办](backlog.md)。
-
-M2 集成提交 `294820e` 和交接提交 `b064389` 均已推送，远端直游测试超时。等待时限修复已通过本地检查与[独立复核](reviews/m2_p1.md#github-actions-browser-timeouts)。远端结果见 [main 的 Quality 运行记录](https://github.com/Yanmeeei/whalesong-game/actions/workflows/check.yml?query=branch%3Amain)。部署未验证。Vite 脚本体积警告仍在。
+[M3](milestones/m03.md) 第一轮可试玩，待负责人反馈。基线 main `cae4908`，分支 `milestone/m03-diving`。试玩提交 `a184e32`。完整本地检查与独立复核通过，按阶段记录试玩并反馈。M3 未合并、未推送。上次验收为 [M2](milestones/m02.md) 的 `16dfdd4`，后续维护未改变游戏代码。远端超时修复的 CI 结果本轮未核实，部署未验证。
