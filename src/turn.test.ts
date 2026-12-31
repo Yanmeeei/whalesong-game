@@ -310,3 +310,35 @@ it("frames dives and banked ascents without roll or reef contact", () => {
     whale.dispose();
     bounds.verify();
 });
+
+it("centers the spine behind the whale and keeps the nose above the tail during dives", () => {
+    const center = new Vector3(2, 1.4, -8);
+    for (const aspect of [0.5, 1, 16 / 9]) {
+        const camera = new PerspectiveCamera(55, aspect, 0.1, 100);
+        for (const yaw of [0, 1.2, Math.PI, -2]) {
+            for (const pitch of [0, -Math.PI / 4, 0.61]) {
+                follow(camera, center, yaw, pitch * 0.65, pitch);
+                camera.updateMatrixWorld();
+                const back = new Vector3(
+                    Math.sin(yaw) * Math.cos(pitch),
+                    -Math.sin(pitch),
+                    Math.cos(yaw) * Math.cos(pitch),
+                );
+                const offset = camera.position.clone().sub(center);
+                expect(offset.dot(back)).toBeGreaterThan(0);
+                expect(offset.y).toBeGreaterThan(0);
+                const nose = center
+                    .clone()
+                    .addScaledVector(back, -6)
+                    .project(camera);
+                const tail = center
+                    .clone()
+                    .addScaledVector(back, 7)
+                    .project(camera);
+                expect(nose.x).toBeCloseTo(0);
+                expect(tail.x).toBeCloseTo(0);
+                expect(nose.y - tail.y).toBeGreaterThan(0.45);
+            }
+        }
+    }
+});

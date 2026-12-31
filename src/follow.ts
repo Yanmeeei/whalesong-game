@@ -7,24 +7,24 @@ export function follow(
     pitch = 0,
     bodyPitch = 0,
 ): number {
-    const distance = Math.max(1, 0.98 / camera.aspect);
+    const distance = Math.max(1, 0.86 / camera.aspect);
 
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
-    const side = -7.2 * distance;
-    const c = Math.cos(pitch),
-        s = Math.sin(pitch);
-    const back = (3.2 + 10.6 * distance) * c + 7.3 * distance * s;
-    const height = 7.3 * distance * c - (3.2 + 10.6 * distance) * s;
-    const aim = 3.2 * c - 0.45 * s;
+    // A centered view needs more elevation during a dive to see past the flukes.
+    const elevation = 0.66 - (pitch + bodyPitch) / 2;
+    const radius = 3 + 14 * distance;
+    const back = radius * Math.cos(elevation);
+    const height = radius * Math.sin(elevation);
     camera.position.set(
-        center.x + side * cos + back * sin,
+        center.x + back * sin,
         center.y + height,
-        center.z + back * cos - side * sin,
+        center.z + back * cos,
     );
+    const aim = 3.2 * Math.cos(bodyPitch);
     camera.lookAt(
         center.x + aim * sin,
-        center.y - 0.45 * c - 3.2 * s - Math.max(0, bodyPitch) * 1.2,
+        center.y - 3.2 * Math.sin(bodyPitch) - 0.45,
         center.z + aim * cos,
     );
 
