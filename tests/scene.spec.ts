@@ -41,7 +41,9 @@ test("renders the reef, pauses, resumes and resizes", async ({
 test("taps, holds, glides, brakes, pauses and resets without stuck input", async ({
     page,
 }, info) => {
-    test.setTimeout(90000);
+    // Hosted Chromium can spend over 90 seconds rendering these clock steps.
+    // Only the wall-clock budget changes. Keep the simulated frames intact.
+    test.setTimeout(process.env.GITHUB_ACTIONS === "true" ? 360_000 : 90_000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -132,7 +134,7 @@ test("taps, holds, glides, brakes, pauses and resets without stuck input", async
 test("steers from rest, banks on a glide and releases steering on pause and reset", async ({
     page,
 }, info) => {
-    test.setTimeout(90000);
+    test.setTimeout(process.env.GITHUB_ACTIONS === "true" ? 180_000 : 90_000);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     const start = new Date("2026-01-01T00:00:00Z");
     await page.clock.install({ time: start });
