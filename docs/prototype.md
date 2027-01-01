@@ -1,6 +1,6 @@
 # Whalesong · F001 潜入深海
 
-状态：[M1 第二轮](milestones/m01.md)已通过本地验收，[M2](milestones/m02.md) 已验收直游、惯性与水平转向，[M3](milestones/m03.md) 验证三维游动，完整海沟体验仍为草案。关联 [D001 至 D003](decisions.md)。
+状态：[M1 第二轮](milestones/m01.md)已通过本地验收，[M2](milestones/m02.md) 已验收直游、惯性与水平转向，[M3](milestones/m03.md) 已验收三维游动与镜头，完整海沟体验仍为草案。关联 [D001 至 D003](decisions.md)。
 
 > 我看不清海沟里有什么，但我能看见自己庞大的身体从容地游过去。
 

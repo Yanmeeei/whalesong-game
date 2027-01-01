@@ -1,3 +1,5 @@
 # Whalesong · 当前交接
 
-[M3](milestones/m03.md) 第三轮已试玩，待负责人正式验收。基线 main `cae4908`，分支 `milestone/m03-diving`。第一轮试玩提交 `a184e32`，交接 `2f15983`。第二轮试玩提交 `58f089e`，本地完整检查和独立复核通过。第三轮基线 `0be3cda`，试玩提交 `f4bb480`。本地检查与独立复核通过，第三轮交接 `053c41f`。负责人认可当前取景，下一步确认是否验收 M3。鼠标转向与滚轮缩放见[长期待办](backlog.md)。M3 未合并、未推送。上次验收为 [M2](milestones/m02.md) 的 `16dfdd4`，后续维护未改变游戏代码。远端超时修复的 CI 结果本轮未核实，部署未验证。
+[M3 三维游动与镜头](milestones/m03.md#验收与复盘)已正式验收。试玩提交 `f4bb480`，反馈记录 `63091ec`。本地完整检查和[独立复核](reviews/m3.md#iteration-3)通过。负责人已授权将 `milestone/m03-diving` 合入 main 并推送。集成结果以 [main 的 Quality 运行记录](https://github.com/Yanmeeei/whalesong-game/actions/workflows/check.yml?query=branch%3Amain)对应提交为准。未部署。
+
+下一步与负责人讨论[候选 M4](roadmap.md) 的体量参照与试玩标准。小窗尾尖与按键提示可能重叠，Vite 脚本体积警告仍在。鼠标转向和滚轮缩放见[长期待办](backlog.md)。
