@@ -22,6 +22,7 @@ function run(s: Swimmer, seconds: number, input: Partial<SwimInput> = {}) {
 function framing(whale: ReturnType<typeof createWhale>) {
     const point = new Vector3();
     let lowerEdge = 0;
+    let upperEdge = 0;
     let horizontal = 0,
         vertical = 0,
         bottom = Infinity;
@@ -42,6 +43,7 @@ function framing(whale: ReturnType<typeof createWhale>) {
                     bottom = Math.min(bottom, point.y + clearance);
                     point.project(camera);
                     depth = Math.max(depth, Math.abs(point.z));
+                    upperEdge = Math.max(upperEdge, point.y);
                     lowerEdge = Math.max(lowerEdge, -point.y);
                     horizontal = Math.max(horizontal, Math.abs(point.x));
                     vertical = Math.max(vertical, Math.abs(point.y));
@@ -49,6 +51,7 @@ function framing(whale: ReturnType<typeof createWhale>) {
             });
         },
         verify() {
+            expect(upperEdge).toBeLessThan(0.72);
             expect(depth).toBeLessThan(1);
             expect(bottom).toBeGreaterThan(-3);
             expect(horizontal).toBeLessThan(1);
